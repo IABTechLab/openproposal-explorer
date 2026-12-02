@@ -1,0 +1,1014 @@
+<!doctype html><html><head><meta charset=utf-8><title>OpenProposal Object Model</title><meta name=description content="Interactive explainer of the OpenProposal object model: every proposal and line item field, its marker, and channel profiles."><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;700&display=swap">
+<style>:root{color-scheme:light}body{background:#ffffff;color:#231F20}</style>
+<div id="oproot"></div>
+<style>
+#oproot{font-family:Helvetica,Arial,sans-serif;color:#1A2733;max-width:1200px;margin:0 auto;padding:4px 8px 40px}
+#oproot h1{color:#1F3A5F;font-size:26px;margin:6px 0 2px}
+#oproot .sub{color:#5A6B7B;font-style:italic;font-size:14px;margin:0 0 14px}
+#oproot .wrap{display:flex;gap:18px;align-items:flex-start}
+#oproot .main{flex:1 1 auto;min-width:0}
+#oproot .side{flex:0 0 360px;position:sticky;top:8px}
+#oproot .box{border:1.4px solid #C9D2DE;border-radius:12px;background:#F7F9FC;padding:12px 14px;margin-bottom:14px}
+#oproot .box.li{background:#FBFCFE}
+#oproot .boxhdr{font-weight:700;color:#1F3A5F;font-size:15px;margin-bottom:2px}
+#oproot .boxhdr span{font-weight:400;color:#5A6B7B;font-style:italic;font-size:12.5px;margin-left:8px}
+#oproot .grp{font-weight:700;font-size:12px;color:#1A2733;margin:10px 0 5px}
+#oproot .row{display:flex;gap:8px;padding:7px 0;border-top:1px solid #E6ECF3}
+#oproot .row:first-of-type{border-top:none}
+#oproot .rowlab{flex:0 0 112px;font-weight:700;color:#1F3A5F;font-size:12.5px;padding-top:3px}
+#oproot .chips{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 auto}
+#oproot .chip{color:#fff;font-size:12px;font-weight:700;padding:3px 9px;border-radius:11px;cursor:pointer;border:2px solid transparent;transition:transform .05s;position:relative}
+#oproot .chip:hover{transform:translateY(-1px)}
+#oproot .chip.sel{border-color:#111;box-shadow:0 0 0 2px #fff,0 0 0 4px #111}
+#oproot.dim .chip:not(.hot){opacity:.18}
+/* channel states */
+#oproot .chip.absent{background:#fff!important;color:#9AA5B1;border:2px dashed #C3CBD5;text-decoration:line-through}
+#oproot .chip.reads{padding-right:20px}
+#oproot .chip.reads::after{content:"";position:absolute;right:6px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px rgba(0,0,0,.25)}
+#oproot .chip.prop{border:2px dashed rgba(255,255,255,.85);outline:1.5px solid rgba(0,0,0,.18)}
+#oproot .sd{display:inline-block;width:8px;height:8px;border-radius:50%;flex:0 0 auto;box-shadow:0 0 0 1.5px #fff}
+#oproot .chip .sd{margin-right:6px;vertical-align:1px}
+#oproot .st-decided{background:#2ECC71}#oproot .st-pr{background:#5DADE2}#oproot .st-deck{background:#F5B041}#oproot .st-call{background:#F5B041}#oproot .st-issue{background:#D5D8DC}#oproot .st-comment{background:#D5D8DC}#oproot .st-tf{background:#EE3224}
+#oproot .stline{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:#5A6B7B;margin:2px 0 4px}
+#oproot .stline .sk{display:inline-flex;align-items:center;gap:6px}
+#oproot .stline .sd,#oproot .stt .sd{box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+#oproot .stt{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:#1F3A5F;margin:2px 0 6px}
+#oproot .main{flex:1 1 auto;min-width:0}
+#oproot .tabs{display:flex;gap:4px;border-bottom:1.4px solid #C9D2DE;margin:6px 0 14px}
+#oproot .tab{font:inherit;font-size:13.5px;font-weight:700;color:#5A6B7B;background:none;border:none;border-bottom:3px solid transparent;padding:8px 14px;margin-bottom:-1.4px;cursor:pointer}
+#oproot .tab[aria-selected="true"]{color:#1F3A5F;border-bottom-color:#1F3A5F}
+#oproot .tab:focus-visible,#oproot .ksb:focus-visible{outline:2px solid #0E7C86;outline-offset:2px}
+#oproot .keystrip{display:flex;flex-direction:column;gap:6px;margin:4px 0 0}
+#oproot .ks{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:12px;color:#5A6B7B}
+#oproot .ksl{font-weight:700;color:#1F3A5F}
+#oproot .ksb{font:inherit;font-size:12px;color:#1A2733;background:#fff;border:1.2px solid #C9D2DE;border-radius:12px;padding:2px 9px;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+#oproot .ksb[aria-pressed="true"]{border-color:#1A2733;background:#EEF3F9}
+#oproot .ksb .sw{width:10px;height:10px;border-radius:3px;display:inline-block}
+#oproot .ksk{display:inline-flex;align-items:center;gap:6px}
+#oproot .ksk .chip{font-size:10.5px;padding:1px 7px}
+#oproot .ksk .chip.reads{padding-right:18px}
+#oproot .side .detail{max-height:calc(100vh - 24px);overflow:auto}
+#oproot .tabpanel .legend{margin-top:0}
+#oproot .demo{margin-top:12px;border:1.4px solid #1E7A46;border-radius:10px;padding:10px 12px;background:#F6FBF8}
+#oproot .demo.set{border-color:#0E7C86;background:#F3FAFB}
+#oproot .demoh{display:flex;justify-content:space-between;align-items:center;font-weight:700;color:#1E7A46;font-size:13px}
+#oproot .demo.set .demoh{color:#0E7C86}
+#oproot .dreset{font:inherit;font-size:11.5px;color:#1F3A5F;background:#fff;border:1px solid #C9D2DE;border-radius:8px;padding:2px 8px;cursor:pointer}
+#oproot .demos{font-size:11.5px;color:#5A6B7B;margin:4px 0 6px;line-height:1.4}
+#oproot .opt{display:flex;align-items:flex-start;gap:9px;padding:7px 8px;border:1px solid #DDE6EE;border-radius:8px;background:#fff;margin-top:6px;cursor:pointer}
+#oproot .opt:hover{border-color:#1E7A46}
+#oproot .opt:focus-visible,#oproot .rng input:focus-visible{outline:2px solid #0E7C86;outline-offset:1px}
+#oproot .opt.on{border-color:#1E7A46;background:#EAF6EF}
+#oproot .obox{flex:0 0 16px;height:16px;border:1.6px solid #7A8595;border-radius:4px;margin-top:1px;background:#fff;position:relative}
+#oproot .obox.rad{border-radius:50%}
+#oproot .opt.on .obox{background:#1E7A46;border-color:#1E7A46}
+#oproot .opt.on .obox::after{content:"";position:absolute;left:4px;top:1px;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+#oproot .opt.on .obox.rad::after{left:4px;top:4px;width:5px;height:5px;border:none;border-radius:50%;background:#fff;transform:none}
+#oproot .otx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px;font-size:12.5px}
+#oproot .oid{font-family:Menlo,Consolas,monospace;font-size:11px;color:#5A6B7B}
+#oproot .ometa{font-size:11.5px;color:#5A6B7B}
+#oproot .ocat{font:inherit;font-family:Menlo,Consolas,monospace;font-size:10.5px;color:#1F3A5F;background:#EEF3F9;border:1px solid #C9D2DE;border-radius:6px;padding:2px 6px;margin-top:3px;text-align:left;cursor:pointer;overflow-wrap:anywhere}
+#oproot .ocat:hover{border-color:#1F3A5F}
+#oproot .oprice{flex:0 0 auto;font-size:11.5px;font-weight:700;color:#B03A2E;white-space:nowrap}
+#oproot .oprice.inc{color:#1E7A46}
+#oproot .rng{display:flex;align-items:center;gap:10px;margin:6px 0}
+#oproot .rng input{flex:1 1 auto;min-width:0;accent-color:#0E7C86}
+#oproot .rngv{flex:0 0 auto;font-size:12.5px;font-weight:700;color:#0E7C86;font-variant-numeric:tabular-nums}
+#oproot .dwarn{font-size:12px;color:#B03A2E;font-weight:700;margin-top:6px}
+#oproot .fx{margin-top:10px;border-top:1px solid #DDE6EE;padding-top:8px}
+#oproot .fxh{font-size:11px;font-weight:700;color:#5A6B7B;letter-spacing:.04em;text-transform:uppercase;margin-bottom:4px}
+#oproot .fxr{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;padding:2px 0;font-variant-numeric:tabular-nums}
+#oproot .fxn{font-family:Menlo,Consolas,monospace;font-size:11.5px;color:#1F3A5F}
+#oproot .fxr.ch .fxv{color:#B9770E;font-weight:700}
+#oproot .chip.chg{box-shadow:0 0 0 2px #fff,0 0 0 4px #F5B041}
+#oproot .refan{display:flex;flex-wrap:wrap;gap:4px 2px;margin:10px 0 6px;align-items:flex-start}
+#oproot .rp{display:flex;flex-direction:column;gap:3px;padding:6px 8px;background:#EEF3F9;border-radius:8px}
+#oproot .rp code{font-family:Menlo,Consolas,monospace;font-size:14px;color:#1F3A5F;font-weight:700}
+#oproot .rp small{font-size:11px;color:#5A6B7B}
+#oproot .catg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+#oproot .vt{border-collapse:collapse;width:100%;font-size:12.5px;margin-top:4px}
+#oproot .vt th,#oproot .vt td{text-align:left;padding:6px 8px;border-bottom:1px solid #E6ECF3;vertical-align:top}
+#oproot .vt th{font-size:11px;color:#5A6B7B;text-transform:uppercase;letter-spacing:.04em}
+#oproot .vt tr.pin td{background:#EAF6EF;font-weight:700}
+#oproot .vt tr{cursor:pointer}
+#oproot .catg .dd{font-size:13px;line-height:1.5}
+#oproot .rules{margin:4px 0 0;padding-left:18px;font-size:12.5px;line-height:1.5}
+@media (max-width:860px){#oproot .catg{grid-template-columns:1fr}}
+#oproot .demo.sell{border-color:#1F3A5F;background:#F5F8FC}
+#oproot .demo.sell .demoh{color:#1F3A5F}
+#oproot .demo.sell .opt:hover{border-color:#1F3A5F}
+#oproot .demo.sell .opt.on{border-color:#1F3A5F;background:#EAF0F8}
+#oproot .demo.sell .opt.on .obox{background:#1F3A5F;border-color:#1F3A5F}
+#oproot .fxr.col{flex-direction:column;gap:1px;padding:4px 0}
+#oproot .fxt{font-size:12px;color:#1A2733;line-height:1.4}
+#oproot .chip.aff{box-shadow:0 0 0 2px #fff,0 0 0 4px #5DADE2}
+#oproot .chn.aff{background:#EAF4FB}
+#oproot .legend .lg{display:flex;align-items:center;gap:8px;padding:4px 6px;border-radius:7px;cursor:pointer;font-size:12.5px}
+#oproot .legend .lg:hover{background:#eef2f7}
+#oproot .legend .sw{width:14px;height:14px;border-radius:3px;flex:0 0 auto}
+#oproot .legend .lg b{display:inline-block}
+#oproot .lgs{display:flex;flex-direction:column;gap:2px;margin-top:6px}
+#oproot .legend{margin-top:14px}
+#oproot .keys{display:flex;flex-direction:column;gap:6px;margin-top:8px;font-size:12px;color:#1A2733}
+#oproot .keys .k{display:flex;align-items:center;gap:8px}
+#oproot .keys .kc{font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;flex:0 0 auto}
+#oproot .keys .kc.reads{padding-right:20px}
+#oproot .exl{margin-top:12px;font-size:11px;font-weight:700;color:#5A6B7B;letter-spacing:.04em}
+#oproot .ex{margin:4px 0 0;background:#fff;border:1px solid #E1E7EF;border-radius:8px;padding:8px 10px;font-family:Menlo,Consolas,monospace;font-size:11.5px;line-height:1.45;white-space:pre;overflow-x:auto;color:#1A2733}
+#oproot .exnone{margin-top:4px;font-size:12px;color:#7A8595;font-style:italic}
+#oproot .legend .lg span{color:#5A6B7B;font-size:11.5px}
+#oproot .detail{border:1.4px solid #C9D2DE;border-radius:12px;padding:14px;min-height:150px;background:#fff}
+#oproot .detail .dn{font-weight:700;font-size:16px;color:#1F3A5F;display:flex;align-items:flex-start;justify-content:space-between;gap:8px;overflow-wrap:anywhere}
+#oproot .detail .dx{font:inherit;font-size:20px;line-height:1;color:#5A6B7B;background:none;border:none;border-radius:6px;padding:0 6px 2px;cursor:pointer;flex:0 0 auto}
+#oproot .detail .dx:hover{background:#EEF3F9;color:#1F3A5F}
+#oproot .detail .dx:focus-visible{outline:2px solid #0E7C86;outline-offset:1px}
+#oproot .detail .dm{display:inline-block;color:#fff;font-size:11px;font-weight:700;padding:2px 9px;border-radius:10px;margin:7px 6px 7px 0}
+#oproot .detail .tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:10px;margin:7px 0;border:1.5px dashed #1F3A5F;color:#1F3A5F}
+#oproot .detail .dd{font-size:13px;line-height:1.5;color:#1A2733}
+#oproot .detail .chn{margin-top:10px;padding:8px 10px;border-radius:8px;background:#EEF3F9;font-size:12.5px;line-height:1.45}
+#oproot .detail .chn.ab{background:#F4F5F7;color:#5A6B7B}
+#oproot .detail .chn b{color:#1F3A5F}
+#oproot .detail .src{margin-top:8px;font-size:12px;color:#5A6B7B}
+#oproot .detail .hint{color:#7A8595;font-size:12.5px;font-style:italic}
+#oproot .stat{color:#5A6B7B;font-size:12.5px;margin:-8px 0 14px}
+#oproot .stat b{color:#1F3A5F}
+#oproot .flow{font-weight:700;font-size:13px;margin:4px 2px 12px}
+/* channel switch */
+#oproot .chbox{border:1.4px solid #1F3A5F;border-radius:10px;background:#fff;padding:10px 12px;margin:2px 0 8px 120px}
+#oproot .chip.switch{box-shadow:0 0 0 2px #fff,0 0 0 4px #1F3A5F;padding-right:24px}
+#oproot .chip.switch::after{content:"";position:absolute;right:8px;top:50%;margin-top:-2px;border:4px solid transparent;border-top:5px solid #fff;border-bottom:0}
+#oproot .chwrap{position:relative;display:inline-flex}
+#oproot .chpick.pop{position:absolute;top:calc(100% + 8px);left:0;z-index:20;flex-direction:column;align-items:stretch;gap:4px;margin:0;min-width:190px;background:#fff;border:1.4px solid #1F3A5F;border-radius:10px;padding:8px;box-shadow:0 8px 24px rgba(20,40,70,.18)}
+#oproot .chpick.pop:not([hidden]){display:flex}
+#oproot [hidden]{display:none!important}
+#oproot .chpick.pop .cbtn{text-align:left;border-radius:8px}
+#oproot .pickinfo{font-size:12px;line-height:1.45;color:#5A6B7B;padding:2px 4px 8px;border-bottom:1px solid #E6ECF3;margin-bottom:4px;max-width:300px}
+#oproot .chpick.pop{min-width:260px}
+@media (max-width:860px){#oproot .chbox{margin-left:0}}
+#oproot .chpick{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 6px}
+#oproot .cbtn{font:inherit;font-size:12.5px;font-weight:700;color:#1F3A5F;background:#fff;border:1.5px solid #C9D2DE;border-radius:16px;padding:5px 12px;cursor:pointer}
+#oproot .cbtn:hover{border-color:#1F3A5F}
+#oproot .cbtn.on{background:#1F3A5F;color:#fff;border-color:#1F3A5F}
+#oproot .cbtn:focus-visible{outline:2px solid #0E7C86;outline-offset:2px}
+#oproot .cbtn .md{font-weight:400;opacity:.8}
+#oproot .chstat{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:#1A2733;margin-top:4px}
+#oproot .chstat .pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;color:#fff;margin-right:6px}
+#oproot .chstat .pill.agreed{background:#1E7A46}
+#oproot .chstat .pill.disc{background:#B9770E}
+#oproot .chstat .pill.none{background:#7A8595}
+#oproot .chsum{font-size:12.5px;color:#5A6B7B;margin-top:6px;line-height:1.45}
+#oproot .layers{display:flex;align-items:stretch;gap:6px;margin:10px 0 2px;font-size:11.5px;font-weight:700}
+#oproot .layers div{flex:1 1 0;border-radius:8px;padding:6px 8px;text-align:center;border:1.4px solid #C9D2DE;color:#5A6B7B;background:#F7F9FC}
+#oproot .layers div.on{border-color:#1F3A5F;color:#1F3A5F;background:#EEF3F9}
+#oproot .layers .ar{flex:0 0 auto;border:none;background:none;padding:6px 0;color:#7A8595}
+#oproot .box.prof{background:#fff;border:1.6px dashed #1F3A5F}
+#oproot .box.prof.disc{border-color:#B9770E}
+#oproot .box.prof .boxhdr{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
+#oproot .box.prof .boxhdr span{margin-left:0}
+#oproot .profnote{font-size:12.5px;color:#5A6B7B;margin:4px 0 4px;line-height:1.45}
+#oproot .profnote a{color:#1F3A5F}
+#oproot .lc{border:1.4px solid #C9D2DE;border-radius:12px;background:#F7F9FC;padding:12px 14px;margin-top:14px}
+#oproot .lcsub{color:#5A6B7B;font-style:italic;font-size:12.5px;margin:0 0 10px}
+#oproot .lcrow{display:flex;gap:10px;padding:8px 0;border-top:1px solid #E6ECF3;align-items:flex-start}
+#oproot .lcrow:first-of-type{border-top:none}
+#oproot .lcn{flex:0 0 30px;height:30px;border-radius:15px;background:#1F3A5F;color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
+#oproot .lcwho{flex:0 0 96px;font-size:11.5px;font-weight:700;padding-top:7px}
+#oproot .lcwho.s{color:#1F3A5F}#oproot .lcwho.b{color:#1E7A46}
+#oproot .lcact{flex:0 0 150px;font-family:Menlo,Consolas,monospace;font-size:12.5px;font-weight:700;padding-top:6px}
+#oproot .lcdo{flex:1 1 auto;font-size:12.5px;line-height:1.45}
+#oproot .lcdo b{color:#1F3A5F}
+#oproot .lcloop{border-left:3px dashed #B03A2E;margin-left:14px;padding-left:10px}
+#oproot .lcloophdr{color:#B03A2E;font-size:11.5px;font-weight:700;margin:6px 0 0}
+#oproot .lcend{background:#1F3A5F;color:#fff;border-radius:10px;padding:10px 12px;margin-top:10px;font-size:12.5px}
+@media (max-width:860px){#oproot .wrap{flex-direction:column}#oproot .side{position:static;flex:1 1 auto;width:100%}#oproot .rowlab{flex-basis:90px}}
+/* IAB Tech Lab brand layer */
+#oproot{font-family:Roboto,Arial,Helvetica,sans-serif;color:#231F20;max-width:960px;position:relative;padding:0 max(16px,env(safe-area-inset-left,0px)) 40px max(16px,env(safe-area-inset-right,0px));box-sizing:border-box}
+#oproot .side{flex:0 0 320px}
+#oproot pre,#oproot code,#oproot .oid,#oproot .fxn,#oproot .ocat,#oproot .lcact,#oproot .rp code{font-family:"Roboto Mono",SFMono-Regular,Menlo,Consolas,monospace}
+#oproot .brandbar{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:22px 0 10px;border-bottom:1px solid #DAD8D7;margin-bottom:4px;position:relative}
+#oproot .brandbar .bars{position:absolute;top:0;right:0;width:220px;height:19px}
+#oproot .brandbar .bars i{position:absolute;right:0;display:block}
+#oproot .brandbar .bars .bi{top:0;width:220px;height:8px;background:#231F20}
+#oproot .brandbar .bars .br{top:8px;width:158px;height:6px;background:#EE3224}
+#oproot .brandbar img{width:132px;height:auto;display:block}
+#oproot .eyebrow{font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#B2241A;margin:0}
+#oproot h1{font-size:28px;font-weight:700;color:#231F20;margin:4px 0 0;letter-spacing:-.2px;text-wrap:balance}
+#oproot h1 .acc{color:#EE3224}
+#oproot .tabs{border-bottom:1px solid #DAD8D7;margin:0 0 16px}
+#oproot .tab{color:#5E5A5B;font-weight:700}
+#oproot .tab[aria-selected="true"]{color:#231F20;border-bottom-color:#EE3224}
+#oproot .box{border:1px solid #DAD8D7;border-radius:8px;background:#FFFFFF}
+#oproot .box.li{background:#FFFFFF}
+#oproot .boxhdr{font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#B2241A}
+#oproot .grp,#oproot .rowlab{color:#231F20}
+#oproot .row{border-top-color:#ECEAE9}
+#oproot .detail{border:1px solid #DAD8D7;border-radius:8px;border-top:3px solid #EE3224}
+#oproot .detail .dn{color:#231F20}
+#oproot .detail .chn{background:#F5F4F3}
+#oproot .detail .chn.aff{background:#FDEDEB}
+#oproot .ex{background:#F5F4F3;border:none;border-radius:8px}
+#oproot .demo,#oproot .demo.set,#oproot .demo.sell{border:1px solid #F2C4BF;background:#FDEDEB;border-radius:12px}
+#oproot .demoh,#oproot .demo.set .demoh,#oproot .demo.sell .demoh{color:#B2241A;letter-spacing:.5px}
+#oproot .opt{border-color:#DAD8D7}
+#oproot .opt:hover,#oproot .demo.sell .opt:hover{border-color:#EE3224}
+#oproot .opt.on,#oproot .demo.sell .opt.on{border:1.5px solid #EE3224;background:#FFFFFF}
+#oproot .opt.on .obox,#oproot .demo.sell .opt.on .obox{background:#B2241A;border-color:#B2241A}
+#oproot .oprice{color:#B2241A}#oproot .oprice.inc{color:#2F7D1F}
+#oproot .fx{border-top-color:#F2C4BF}#oproot .fxr.ch .fxv{color:#B2241A}
+#oproot .rng input{accent-color:#B2241A}#oproot .rngv{color:#B2241A}
+#oproot .chip.chg{box-shadow:0 0 0 2px #fff,0 0 0 4px #EE3224}
+#oproot .chip.aff{box-shadow:0 0 0 2px #fff,0 0 0 4px #F2C4BF}
+#oproot .chip.switch{box-shadow:0 0 0 2px #fff,0 0 0 3.5px #231F20}
+#oproot .chpick.pop{border:1px solid #DAD8D7;border-radius:8px}
+#oproot .cbtn{border-color:#DAD8D7;color:#231F20}#oproot .cbtn.on{background:#231F20;border-color:#231F20;color:#fff}
+#oproot .ksb{border-color:#DAD8D7}#oproot .ksb[aria-pressed="true"]{border-color:#231F20;background:#F5F4F3}
+#oproot .ksl{color:#231F20}#oproot .ks{color:#5E5A5B}
+#oproot .rp{background:#F5F4F3}#oproot .rp code{color:#231F20}
+#oproot .vt tr.pin td{background:#FDEDEB}
+#oproot .basestrip{display:flex;height:8px;margin-top:28px}
+#oproot .basestrip i{display:block}
+#oproot .basestrip .r{flex:0 0 13%;background:#EE3224}#oproot .basestrip .g{flex:0 0 18%;background:#E0E0DF}#oproot .basestrip .sp{flex:1 1 auto}#oproot .basestrip .k{flex:0 0 38%;background:#231F20}
+#oproot .foot{display:flex;justify-content:space-between;gap:12px;font-size:12px;color:#5E5A5B;padding:8px 0 0}
+/* lifecycle */
+#oproot .life{display:flex;flex-direction:column;gap:14px}
+#oproot .lifet{font-size:24px;margin:2px 0 6px;color:#231F20}
+#oproot .lifesub{font-size:13px;color:#5E5A5B;margin:6px 0 0;max-width:70ch;line-height:1.45}
+#oproot .seg{display:inline-flex;border:1px solid #DAD8D7;border-radius:8px;overflow:hidden}
+#oproot .segb{font:inherit;font-size:13px;font-weight:700;color:#231F20;background:#fff;border:none;padding:7px 16px;cursor:pointer}
+#oproot .segb+.segb{border-left:1px solid #DAD8D7}
+#oproot .segb.on{background:#231F20;color:#fff}
+#oproot .segb:focus-visible,#oproot .stb:focus-visible,#oproot .stlink:focus-visible{outline:2px solid #B2241A;outline-offset:2px}
+#oproot .lifeg{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start}
+#oproot .steps{display:flex;flex-direction:column;gap:10px}
+#oproot .stp{display:flex;gap:12px;border:1px solid #DAD8D7;border-radius:8px;padding:12px 14px;background:#fff}
+#oproot .stp.cur{border:1.5px solid #EE3224;background:#FDEDEB}
+#oproot .stn{flex:0 0 30px;height:30px;border-radius:9999px;background:#231F20;color:#fff;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center;font-family:"Roboto Mono",monospace}
+#oproot .stp.cur .stn{background:#EE3224}
+#oproot .stx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:6px}
+#oproot .stw{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+#oproot .who{font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+#oproot .who.s{color:#B2241A}#oproot .who.b{color:#2F7D1F}
+#oproot .sta{font-size:13px;font-weight:700;color:#231F20}
+#oproot .std{font-size:13px;line-height:1.45;color:#5E5A5B}
+#oproot .stbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
+#oproot .stb{font:inherit;font-size:13px;font-weight:700;color:#fff;background:#231F20;border:none;border-radius:8px;padding:7px 12px;cursor:pointer}
+#oproot .stb:hover{background:#B2241A}
+#oproot .stend{font-size:13px;font-weight:700;color:#231F20}
+#oproot .stctl{display:flex;gap:14px}
+#oproot .stlink{font:inherit;font-size:12px;color:#B2241A;background:none;border:none;padding:0;cursor:pointer;text-decoration:underline}
+#oproot .lstate{position:sticky;top:8px;display:flex;flex-direction:column;gap:6px}
+#oproot .lstate pre{white-space:pre-wrap;word-break:break-word}
+@media (max-width:860px){#oproot .lifeg{grid-template-columns:1fr}#oproot .lstate{position:static}}
+#oproot details.msg{margin-top:2px}
+#oproot details.msg summary{font-size:12px;font-weight:700;color:#B2241A;cursor:pointer;letter-spacing:.3px}
+#oproot details.msg pre{margin-top:6px;white-space:pre-wrap;word-break:break-word;background:#fff;border:1px solid #DAD8D7}
+#oproot .stp.cur details.msg pre{background:#fff}
+</style>
+<script>
+(function(){
+var M={immutable:"#6E6A6B","seller-set":"#231F20",selectable:"#1E7A46",settable:"#0E7C86",supplied:"#B9770E",requestable:"#B03A2E",derived:"#6D5BA6",mixed:"#4B5563"};
+var MEANING={immutable:"fixed at creation",["seller-set"]:"seller controls, may revise while draft or published",derived:"computed by the system; neither party sets it",selectable:"buyer picks from a seller-declared option set; resolves without a round trip",settable:"buyer sets a value within seller-declared bounds; resolves without a round trip",supplied:"buyer provides data or an artifact",requestable:"buyer asks for something outside the declared space; needs seller assent (round trip)",mixed:"sub-fields carry different markers"};
+var F=function(n,m,d){return{n:n,m:m,d:d};};
+var proposal={title:"PROPOSAL",note:"",groups:[
+ {g:"Identity & Lifecycle",f:[
+  F("proposal_id","immutable","Unique identity for the proposal object."),
+  F("version","derived","Monotonically increasing revision number."),
+  F("seller_id","immutable","IAB Tech Lab registry reference."),
+  F("seller_name","immutable","Canonical legal seller entity name, from the registry."),
+  F("issued_to","immutable","Where the seller released this proposal: { buyer } for one buyer (a Party, PR #139); { route } for a marketplace, SSP or curator; or { open: true } for anyone eligible, through the seller's manifest (AI-35, #76). Every OpenProposal has been issued, with its own id and terms; an offer that hasn't been released is a template in the seller's store, outside this spec. visibility and eligibility decide who can see and buy it, and on an open or routed proposal the buyer is recorded when it commits (commitment.advertisers[], assent). Replaces type: standard | custom, removed by the task force on 30 Nov (AI-72)."),
+  F("status","derived","draft, published, under_review, agreed, withdrawn, or expired."),
+  F("assent","derived","Assent means agreement. This field records that both the buyer and the seller said yes to one frozen version of the proposal: who agreed on each side and when. It is what turns an offer into a binding deal, like both signatures on a contract. Signed under scheme WS1 (named but not defined in the spec)."),
+  F("valid_from / valid_until","seller-set","ISO-8601 window the offer holds. The offer window, not the campaign flight."),
+  F("brief_ref","supplied","Reference to the buyer's brief. Required when type is custom."),
+  {n:"sold_as",m:"seller-set",st:"tf",prop:true,d:"Whether the proposal is a package. whole (default): the proposal is sold as one unit. A commit must include every core line item, and holds, cancellation and sell-out apply to all of them together. separately: each line item can be committed on its own, as on a rate-card shelf. Replaces linked_execution and removes requires: line items never point at each other.",src:"Proposed to the task force, 30 Nov. Alternative to PR #154 (packages[]) and PR #70 (requires, bonus lines).",aka:"packages[] (PR #154) · linked_execution: all (draft 1)",open:"Bundle variants (tiers, or alternative answers to one brief) become sibling proposals linked by brief_ref or issued_from. Mixed selling (some lines only together, one also sold alone) splits into two proposals."},
+  {n:"min_commitment",m:"seller-set",st:"tf",prop:true,d:"Optional minimum spend or units across the whole proposal. Add-on line items unlock once it is met.",src:"Proposed to the task force, 30 Nov. From PR #154 (min_commitments[]).",aka:"min_commitments[] (PR #154)",open:""},
+  F("negotiation_history[]","derived","Ordered, append-only record of version, actor, action, fields changed, and timestamp. Entries cannot be edited or removed.")]},
+ {g:"Agent Comprehension (the pitch)",f:[
+  F("description","seller-set","Required prose. The why-buy case, including which channels a multi-channel proposal spans."),
+  F("specifications","seller-set","Structured detail at media-kit depth."),
+  F("best_for[]","seller-set","Advisory planning hints. Non-normative, never the basis for a match."),
+  F("not_suitable_for[]","seller-set","Advisory exclusion guidance. Non-normative."),
+  F("seasonality_notes","seller-set","When the proposal performs differently.")]}
+]};
+var li={title:"LINE ITEM",note:"",groups:[
+ {g:"Identity",f:[
+  F("line_item_id","immutable","Identity within the proposal."),
+  F("status","derived","draft, published, under_review, agreed, withdrawn, sold_out, or expired. Independent of the proposal's status."),
+  F("channel","immutable","The switch. Draft 1 values: display, video, audio, ctv, dooh, native. Proposed: dooh becomes ooh with a medium of digital or static, so static out-of-home has a home. The value turns on that channel's profile block and drops fields that cannot apply."),
+  {n:"role",m:"seller-set",st:"tf",prop:true,d:"core (default) or add_on. An add-on is priced on its own and can only be bought with the proposal's core line items, once min_commitment is met; it cancels with them. Covers bonus lines (buy A and B, unlock C) without line items pointing at each other.",src:"Proposed to the task force, 30 Nov. Replaces requires and bonus lines (PR #70).",aka:"add_ons[] (PR #154)",open:""}]},
+ {g:"Inventory",f:[
+  F("properties","selectable","available[] of properties ({id, name, domains, supported_formats}), included[] (seller: in the base price), selected[] (buyer: what is in effect, starting from included[]; PR #141), pricing, max_select."),
+  F("content_detail","seller-set","Shows, series, sections, network verticals."),
+  F("environments","selectable","available[] from web_desktop, web_mobile, app_mobile, ctv, dooh, audio_streaming.")]},
+ {g:"Audience",f:[
+  F("audiences","selectable","available[] of audiences ({id, name, taxonomy_ref, provenance, addressable_scale}), included[] (seller: in the base price), selected[] (buyer: what is in effect, starting from included[]; PR #141), pricing as delta_cpm per option, max_select."),
+  F("addressable_scale","derived","Reachable units in the flight, recomputed against the buyer's selection. Not segment size."),
+  F("activation_route","selectable","available[] from publisher_side, clean_room, id_partner, with pricing."),
+  F("buyer_supplied","supplied","{segments_allowed, suppression_allowed, match_rate_expected, segments[], suppression_list}. Buyer populates segments and suppression.")]},
+ {g:"Creative",f:[
+  F("formats","selectable","available[] of registry format ids namespaced by channel (display/300x250, audio/host-read-30s), included[], pricing, max_select."),
+  F("specs","seller-set","As defined by the referenced format registry entry. No hardcoded shape per channel."),
+  F("third_party_tags","seller-set","Accepted wrapper types and VAST versions."),
+  F("creative_delivery","seller-set","{method: buyer_hosted/seller_hosted/api/platform_managed, protocol, secure_required, endpoint}."),
+  F("assets[]","supplied","Buyer-delivered {asset_id, format_ref, url_or_tag, submitted_at, approval_status}."),
+  F("materials_due","requestable","Deadline for creative to land. A buyer may request a later date."),
+  F("approval","seller-set","Review SLA and revision policy."),
+  F("production","selectable","Custom units. available[] of build options with pricing and lead_time.")]},
+ {g:"Targeting",f:[
+  F("geo","settable","allowed[] of geo codes the buyer may select within."),
+  F("device","settable","allowed[] of device categories."),
+  F("daypart","settable","allowed[] of time windows."),
+  F("frequency_cap","settable","{max:{min,max}, period, basis: device/household/listener}. CTV typically caps at household, audio at listener.")]},
+ {g:"Commercial",f:[
+  F("pricing[]","mixed","cost_method, gross_rate and seller_rate (seller-set), agreed_rate (derived), price_valid_until, currency, min_rate. min_rate is draft 1's floor, renamed so it is not confused with the auction floor (PR #141, #133, #16). Open: whether min_rate is readable by anyone on a public line item, as PR #141 proposes."),
+  F("commitment_bounds","seller-set","The envelope to commit within: min/max impressions, min/max budget."),
+  F("commitment","settable","The buyer's actual commitment: basis, amount, currency, flight_start/end, idempotency_key. Frozen when agreed."),
+  {n:"hold_terms",m:"seller-set",st:"pr",d:"What hold the seller offers: { available, duration }. Absent means no hold is offered. Renamed from draft 1's hold_status, which mixed the offer and the live hold in one object (PR #143).",src:"PR #143 · #66"},
+  {n:"hold",m:"derived",st:"pr",d:"The buyer's live hold, absent until the buyer asks: status (requested, held, declined, expired, released, converted), version, valid_until. Split out of draft 1's hold_status (PR #143).",src:"PR #143 · #66 · #156"},
+  F("min_spend","seller-set","Minimum spend for this line item."),
+  F("cancellation_policy","selectable","available[] of cancellation rights with pricing per option."),
+  F("exclusivity","selectable","available[] of exclusivity terms with pricing."),
+  F("availability","derived","{unit, basis, as_of, granularity, type: forecast/reservable, quantity}. Recomputed against the selection."),
+  {n:"review",m:"seller-set",st:"tf",prop:true,d:"Buy now or needs review: { required, sla }. required false (default): a commit inside the published bounds is binding at once, and the seller's assent is recorded automatically. required true: the commit is under review until the seller accepts or declines, within sla; with no answer by then, it lapses and neither side is bound. Carries the timing that type: standard | custom used to imply.",src:"Brian May's suggestion, task force 30 Nov. AI-75 (review), AI-76 (binding commit).",open:""}]},
+ {g:"Guarantees",f:[
+  F("committed_metrics[]","requestable","{metric, value, basis} tuples: viewable_rate for display, completion_rate for video/audio/CTV. Seller declares a ceiling; buyer may request above."),
+  F("measurement_source","selectable","available[] of {measured_by, attribution_window, qualifier} with pricing. Lets a buyer transact in its own currency. measured_by is draft 1's vendor, renamed to pair with counted_by in controlling_measurement (PR #147)."),
+  F("shortfall_remedy","selectable","available[] from makegood, credit, none, plus remedy_terms."),
+  F("reporting","selectable","available[] of feed options ({feed_type, cadence, delivery_mechanism, metrics_provided[], latency}) with pricing.")]},
+ {g:"Eligibility",f:[
+  F("visibility","seller-set","public, registry_gated, or named."),
+  F("required_credentials[]","seller-set","{type: iab_registry/dsp_seat/custom, scheme, issuer, id_required}."),
+  F("eligible_bidders[]","seller-set","Permitted seat or buyer ids."),
+  F("terms_acceptance_required","seller-set","Whether legal terms must be accepted before assent.")]},
+ {g:"Execution",f:[
+  F("buying_route","seller-set","DIRECT_PUBLISHER, PUBLISHER_AD_SERVER, SSP_PLATFORM, DSP, SEARCH_SOCIAL."),
+  F("transaction_mechanism","selectable","available[] from DIRECT_IO, PROGRAMMATIC_GUARANTEED, PREFERRED_DEAL, PRIVATE_AUCTION, OPEN_AUCTION."),
+  F("serving_mode","seller-set","client_side, ssai, or dai."),
+  F("deal_id_issuance","derived","When and how the deal id is minted. Issued at commitment time."),
+  F("buyer_requirements","mixed","{seat_required, dsp_allowed[]} seller-set; {dsp_seat_id, dsp_id, seat_owner_entity} supplied."),
+  F("serving_platform","seller-set","Where the line item serves.")]},
+ {g:"Settlement",f:[
+  F("external_references[]","derived","{system, namespace, id, role}. Replaces platform-specific key names."),
+  F("correlation_id","derived","One identity for this line item's commitment, carried across every system it touches."),
+  F("billing","seller-set","{supplier_id, billing_supplier_id, payment_terms, invoicing_party}. Who delivers is not always who invoices."),
+  F("supported_order_systems[]","seller-set","Declared up front so the agent knows it will reconcile.")]}
+]};
+
+var EX={proposal:{"proposal_id": "proposal_id:  \"newscorp-us-q4-2026-omni\"", "version": "version:      1", "seller_id": "seller_id:    \"reg:newscorp-digital\"", "seller_name": "seller_name:  \"News Corp US\"", "issued_to": "issued_to: { open: true }\n# anyone eligible, via the seller's manifest\n\n# one buyer:\n# issued_to: { buyer: \"agency-a.example\" }\n# a marketplace, SSP or curator:\n# issued_to: { route: \"marketplace.example\" }\n# (type: standard | custom removed 30 Nov)", "status": "status:       published\n  # draft | published | under_review\n  # agreed | withdrawn | expired", "valid_from / valid_until": "valid_from:   \"2026-10-01T00:00:00Z\"\nvalid_until:  \"2026-12-31T23:59:59Z\"", "negotiation_history[]": "negotiation_history:\n  - { version: 1, actor: seller,\n      action: proposed }", "description": "description:\n  \"Cross-channel News Corp US package\n   spanning display, in-stream video and\n   CTV. Business and financial audience\n   skew, weekday-heavy delivery.\"", "best_for[]": "best_for:\n  [\"B2B\", \"financial services\",\n   \"high-income reach\"]", "not_suitable_for[]": "not_suitable_for:\n  [\"youth\", \"endemic gaming\"]", "seasonality_notes": "seasonality_notes:\n  \"Earnings weeks carry materially\n   higher engagement.\""},li:{"channel": "channel: display", "properties": "properties:\n  available:\n    - { id: \"wsj\",     domains: [\"wsj.com\"] }\n    - { id: \"barrons\", domains: [\"barrons.com\"] }\n  included:   [\"wsj\"]\n  pricing:    { barrons: { delta_cpm: 2.00 } }\n  max_select: 2", "environments": "environments:\n  available:  [\"web_desktop\", \"web_mobile\"]\n  included:   [\"web_desktop\", \"web_mobile\"]", "audiences": "audiences:\n  available:\n    - catalog_ref: \"newscorp/audiences/\n                    smb-decision-makers@3\"\n    - { id: \"nc:hnw-investors\",\n        provenance: modeled }\n    - { id: \"nc:cfo-finance-leaders\",\n        provenance: first_party }\n  included: [\"nc:smb-decision-makers\"]\n  pricing:\n    \"nc:hnw-investors\":       { delta_cpm: 4.00 }\n    \"nc:cfo-finance-leaders\": { delta_cpm: 6.50 }\n  max_select: 2", "addressable_scale": "addressable_scale: 3200000   # derived", "activation_route": "activation_route:  { included: [\"publisher_side\"],\n                     pricing: { clean_room:\n                       { delta_cpm: 1.50 } } }", "formats": "formats:\n  available: [\"display/300x250\",\n              \"display/728x90\",\n              \"display/970x250\"]\n  included:  [\"display/300x250\"]\n  pricing:   { \"display/970x250\":\n               { delta_cpm: 3.00 } }", "creative_delivery": "creative_delivery:\n  method:          buyer_hosted\n  protocol:        javascript_tag\n  secure_required: true", "materials_due": "materials_due: \"2026-09-24\"   # requestable", "production": "production:\n  included: [\"buyer_supplied\"]\n  pricing:  { seller_built:\n              { delta_flat: 12000.00 } }", "geo": "allowed:\n  [\"US-NY\", \"US-CA\",\n   \"US-IL\", \"US-TX\"]", "device": "allowed:\n  [\"desktop\",\n   \"mobile\", \"tablet\"]", "daypart": "allowed:\n  [\"06:00-10:00\",\n   \"17:00-22:00\"]", "frequency_cap": "max:    { min: 1,\n          max: 5 }\nperiod: \"day\"\nbasis:  device", "pricing[]": "pricing:\n  - cost_method:       CPM\n    gross_rate:        24.00\n    agreed_rate:       25.50   # derived\n                               # 24.00 + 1.50\n                               # clean_room\n    seller_rate:       20.40\n    min_rate:          21.00   # was floor\n    price_valid_until: \"2026-11-15\"\n    currency:          USD", "availability": "availability:\n  type:        reservable\n  quantity:    41200000\n  as_of:       \"2026-09-18\"\n  granularity: day        # derived,\n                          # recomputed", "commitment_bounds": "commitment_bounds:        # seller-set\n  min_budget:  10000.00\n  max_budget:  500000.00", "commitment": "commitment:               # settable\n  basis:           spend\n  amount:          80000.00\n  currency:        USD\n  flight_start:    \"2026-10-06\"\n  flight_end:      \"2026-12-21\"\n  derived_units:   3137254   # derived\n  idempotency_key: \"wpp-volt2-\n                    wsj-display-8f42c1a9\"", "visibility": "visibility:                registry_gated", "required_credentials[]": "required_credentials:\n  - type:        dsp_seat\n    scheme:      jwt_keypair\n    issuer:      \"thetradedesk\"\n    id_required: true", "eligible_bidders[]": "eligible_bidders:          [\"seat-99812\"]", "terms_acceptance_required": "terms_acceptance_required: true"}};
+(function(){var pe={"sold_as": "sold_as: whole        # one package\n# a commit must name every core line item:\n#   business-daily-display, markets-video, news-ctv\n# sold_as: separately = each line committable alone", "min_commitment": "min_commitment:\n  basis: spend\n  amount: 50000.00\n  currency: USD\n# add-ons unlock once this is met", "assent": "assent:\n  version: 3\n  buyer:  { party: \"agency.example\",\n            at: \"2026-10-02T14:05:00Z\" }\n  seller: { party: \"examplepub.example\",\n            at: \"2026-10-02T14:20:00Z\" }", "brief_ref": "brief_ref: \"agency-a/briefs/q1-auto-launch@2\"", "specifications": "specifications: >\n  Display and video across two business-news\n  sites; CTV via weather and sports apps.\n  First-party B2B audiences with clean-room\n  activation."},le={"review": "review:\n  required: false   # buy now: a commit inside\n                    # the bounds is binding\n# needs a person:\n# review: { required: true, sla: P2D }\n# no answer within sla: the commit lapses", "role": "role: core   # part of the package\n\n# an add-on line on the same proposal:\n- line_item_id: earnings-week-takeover\n  role: add_on\n  pricing: [{ cost_method: FLAT,\n              gross_rate: 5000.00 }]\n  # only with the package, once\n  # min_commitment is met", "line_item_id": "line_item_id: \"business-daily-display\"", "status": "status: published\n  # draft | published | under_review | agreed\n  # withdrawn | sold_out | expired", "content_detail": "content_detail:\n  sections: [markets, earnings, tech]\n  shows:    [\"Morning Markets\"]", "buyer_supplied": "buyer_supplied:\n  segments_allowed:    true\n  suppression_allowed: true\n  match_rate_expected: 0.65\n  suppression_list:\n    { source: advertiser_crm, size: 340000 }", "specs": "specs:\n  \"display/300x250\":\n    max_kb: 150\n    mime: [image/png, text/html]", "third_party_tags": "third_party_tags:\n  wrappers: [vast, javascript]\n  vast_versions: [\"4.0\", \"4.2\"]", "assets[]": "assets:\n  - asset_id: \"cr-1042\"\n    format_ref: \"display/300x250\"\n    url_or_tag: \"https://cdn.agency.example/cr-1042.js\"\n    submitted_at: \"2026-09-20T10:00:00Z\"\n    approval_status: pending", "approval": "approval:\n  sla: P2D\n  revisions_allowed: 2", "hold_terms": "hold_terms:\n  available: true\n  duration: P7D\n# was part of hold_status (draft 1)", "hold": "hold:                 # absent until asked\n  status: held\n  version: 3\n  valid_until: \"2026-10-09T17:00:00Z\"\n# was part of hold_status (draft 1)", "min_spend": "min_spend: 10000.00", "cancellation_policy": "cancellation_policy:\n  available:\n    - { id: c14, notice_duration: P14D }\n    - { id: c30, notice_duration: P30D }\n  included: [c30]\n  pricing: { c14: { delta_pct: 5 } }", "exclusivity": "exclusivity:\n  available:\n    - { id: category, scope: auto }\n  included: []\n  pricing: { category: { delta_cpm: 3.00 } }", "committed_metrics[]": "committed_metrics:\n  - { metric: viewable_rate,\n      value: 0.70, basis: mrc }", "measurement_source": "measurement_source:\n  available:\n    - { measured_by: \"IAS\", attribution_window: 30d }\n    - { measured_by: \"DoubleVerify\", attribution_window: 30d }\n  included: [\"IAS\"]", "shortfall_remedy": "shortfall_remedy:\n  available: [makegood, credit]\n  included: [makegood]", "reporting": "reporting:\n  available:\n    - { feed_type: aggregate, cadence: daily }\n    - { feed_type: log_level, cadence: daily }\n  included: [aggregate]\n  pricing: { log_level: { delta_flat: 2500.00 } }", "buying_route": "buying_route: PUBLISHER_AD_SERVER", "transaction_mechanism": "transaction_mechanism:\n  available: [PROGRAMMATIC_GUARANTEED,\n              PREFERRED_DEAL]\n  included: [PROGRAMMATIC_GUARANTEED]", "serving_mode": "serving_mode: client_side   # ssai | dai", "deal_id_issuance": "deal_id_issuance: issued_at_commitment", "buyer_requirements": "buyer_requirements:\n  seat_required: true\n  dsp_allowed: [\"dsp-a\", \"dsp-b\"]\n  dsp_seat_id: \"seat-99812\"     # supplied\n  dsp_id: \"dsp-a-prod\"          # supplied", "serving_platform": "serving_platform: \"Google Ad Manager\"", "external_references[]": "external_references:\n  - { system: prisma, namespace: agency-a,\n      id: \"IO-55821\", role: io_id }\n  - { system: gam, namespace: examplepub,\n      id: \"line-9921\", role: line_item }", "correlation_id": "correlation_id: \"ep-q4-2026/business-daily-display\"", "billing": "billing:\n  supplier_id: \"examplepub\"\n  billing_supplier_id: \"examplepub-billing\"\n  payment_terms: net_60\n  invoicing_party: seller", "supported_order_systems[]": "supported_order_systems: [prisma, mediaocean]"};Object.keys(pe).forEach(function(k){if(!EX.proposal[k])EX.proposal[k]=pe[k];});Object.keys(le).forEach(function(k){if(!EX.li[k])EX.li[k]=le[k];});})();
+proposal.groups.forEach(function(g){g.f.forEach(function(f){f.e=EX.proposal[f.n];});});
+li.groups.forEach(function(g){g.f.forEach(function(f){f.e=EX.li[f.n];});});
+
+/* ---------- Channel profiles (v1.4) ----------
+   Each channel: which core fields drop out (absent, not empty), which core fields read differently,
+   and the profile block(s) the channel switches on. Status says how settled each one is. */
+var P=function(n,m,d,e,src){return{n:n,m:m,d:d,e:e,src:src,prop:true};};
+var GH="https://github.com/IABTechLab/OpenProposal/";
+var CH={
+ display:{label:"display",status:"disc",statusText:"One placement field under discussion",
+  sum:"Display reads the core as written. The worked example on every field above is a display line item.",
+  absent:{},
+  reads:{"committed_metrics[]":"Guarantee is usually viewable_rate.","frequency_cap":"Basis is device.","formats":"Format ids in the display/* namespace."},
+  profiles:[{title:"display profile",status:"disc",note:"Placement keys that say what each impression is (interstitial, rewarded, refresh). Open in #89 and PR #120.",refs:[89,"PR 120"],f:[
+   P("placement","seller-set","What every impression is, in AdCOM terms: instl (interstitial), reward (rewarded), refresh. Under discussion.","placement:\n  instl:  0\n  reward: 0","#89 · PR #120")]}]},
+ video:{label:"video",status:"disc",statusText:"Profile under discussion",
+  sum:"Video adds what kind of video slot is sold, where in the break it plays, and which programs it runs in. None of it is in draft 1.",
+  absent:{},
+  reads:{"committed_metrics[]":"Guarantee is usually completion_rate.","serving_mode":"client_side or ssai.","formats":"Format ids in the video/* namespace.","third_party_tags":"VAST versions accepted."},
+  profiles:[{title:"video profile",status:"disc",note:"Fields from #89 (placement), #99 (break position and pod slot) and #100 (programs and live events). PRs #120 and #150 carry the text.",refs:[89,99,100,"PR 120","PR 150"],f:[
+   P("placement","seller-set","What every impression is: plcmt (AdCOM video placement subtype, REQUIRED for video), skip and skipafter, playback method. Under discussion.","placement:\n  plcmt:     1      # instream\n  skip:      1\n  skipafter: 5","#89 · PR #120"),
+   P("break_position","selectable","Where in the stream an ad plays: pre-roll, mid-roll, first in pod, with a price delta per option. Uses AdCOM startdelay, podseq and slotinpod.","break_position:\n  available:\n    - { id: pre,   delay: 0 }\n    - { id: first, delay: -1,\n        slotinpod: 1 }\n  included: [pre]\n  pricing:  { first:\n              { delta_cpm: 4.00 } }","#99 · PR #150"),
+   P("programs","selectable","The content the line item serves within, as AdCOM Content, plus a schedule for live events and what happens when one does not air. Replaces content_detail.","programs:\n  available:\n    - id: final\n      content: { series: \"Cup Final\",\n                 live: 1 }\n      schedule: { scheduledstart:\n                  \"2027-05-15T19:00Z\" }","#100 · PR #150")]}]},
+ ctv:{label:"ctv",status:"disc",statusText:"Profile under discussion",
+  sum:"CTV takes the video profile and adds app identity, because CTV inventory is identified by store and bundle id, not by domain.",
+  absent:{},
+  reads:{"frequency_cap":"Basis is usually household.","serving_mode":"ssai or dai.","committed_metrics[]":"Guarantee is usually completion_rate.","properties":"Each property carries apps[] (store, bundle id), proposed in #15.","environments":"ctv."},
+  profiles:[{title:"ctv profile",status:"disc",note:"Video's placement, break position and programs, plus app identity on properties (#15, PRs #17 and #149).",refs:[15,89,99,100,"PR 149"],f:[
+   P("properties.apps[]","selectable","App identity per property: store, store_id, bundle_id, developer_domain. Authorisation resolves through app-ads.txt.","properties:\n  available:\n    - id: news-app\n      apps:\n        - { store: roku,\n            bundle_id: \"12345\" }","#15 · PR #149"),
+   P("placement","seller-set","As for video. plcmt present means this ctv line item sells video.","placement:\n  plcmt: 1\n  skip:  0","#89 · PR #120"),
+   P("break_position","selectable","As for video: pre-roll, mid-roll, pod slot, priced per option.","break_position:\n  available:\n    - { id: mid, delay: -1 }","#99 · PR #150"),
+   P("programs","selectable","As for video: shows and live events, with a schedule.","programs:\n  available:\n    - id: s4\n      content: { series: \"Drama\" }","#100 · PR #150")]}]},
+ audio:{label:"audio",status:"disc",statusText:"Profile under discussion",
+  sum:"Audio names the feed (streaming radio, podcast, catch-up) and says whether the ad is inserted at play time or recorded into the episode.",
+  absent:{"environments":"Proposed in #90 and #101: audio_streaming goes, because channel already says audio and placement.feed says what kind."},
+  reads:{"frequency_cap":"Basis is usually listener.","committed_metrics[]":"Guarantee is usually completion_rate.","formats":"Format ids in the audio/* namespace, such as audio/host-read-30s.","serving_mode":"Proposed terms: dai, scheduled or embedded (#101)."},
+  profiles:[{title:"audio profile",status:"disc",note:"Fields from #101, with break position from #99. PR #150 carries the text.",refs:[101,99,"PR 150"],f:[
+   P("placement.feed","seller-set","Which feed the ad runs in, from the AdCOM Feed Types list, such as Podcast (3). REQUIRED for audio.","placement:\n  feed: 3        # podcast","#101 · PR #150"),
+   P("episodes","seller-set","new, catalog or all: which podcast episodes the line item covers. REQUIRED for podcast and catch-up feeds.","episodes: new","#101 · PR #150"),
+   P("retention","seller-set","For an embedded (baked-in) ad, how long it stays in every copy of the content.","serving_mode: embedded\nretention: { min: P30D,\n             max: P90D }","#101 · PR #150"),
+   P("break_position","selectable","Pre-roll, mid-roll or post-roll, priced per option.","break_position:\n  available:\n    - { id: pre, delay: 0 }","#99 · PR #150")]}]},
+ native:{label:"native",status:"none",statusText:"No profile proposed",
+  sum:"Native reads the core as written. No open issue proposes native-only fields yet, so this is a gap to ask about.",
+  absent:{},reads:{"formats":"Format ids in the native/* namespace."},profiles:[]},
+ "ooh-digital":{label:"ooh",medium:"digital",status:"agreed",statusText:"Direction agreed in the OOH sub-group, 18 Nov",
+  sum:"channel: ooh switches on the shared OOH profile; medium: digital adds screens, loops and plays. Draft 1 and PR #148 call this channel dooh.",
+  absent:{"environments": "Inferred: PR #119 keeps environments as the single value dooh; with channel ooh and venue_type it adds nothing.", "device": "Inferred: the screen is the device (AdCOM device type 8); there is nothing for a buyer to target."},
+  reads:{"channel":"channel: ooh with medium: digital or static (experiential later), decided 18 Nov. Digital-only fields appear only when medium is digital. A line mixing static and digital needs one pricing basis, otherwise it is two lines. GitHub threads still propose ooh and dooh as peer channels (#49, PR #119). Static-only keys may sit in one ooh object on the line (#125, #131).","frequency_cap": "Counted in plays per screen (by screen_id, or sync_group_id for a group): per: screen, with a count. Device, household and listener mean nothing on a public screen. PR #148.", "committed_metrics[]": "The core metric is impressions, at_least, counted under delivery_counting. viewable_rate and completion_rate don't apply. PR #147, #148.", "pricing[]": "CPM counts impressions (plays × the named multiplier); PLAY counts thousands of plays; TIME sells hours, days or weeks for loop-time share of voice. Digital trades per spot or per impression, buyer's choice (18 Nov). PR #146.", "commitment": "The committed quantity is in the committed price's unit: PLAY commits plays, CPM commits impressions; the other count is informative. PR #148.", "availability": "Units are impressions, plays or slots_per_loop, recomputed over the selected screens and the hours inside both operating_hours and daypart. Can map to OpenDirect AvailsStatus (deck issue 09). PR #146, #148.", "transaction_mechanism": "Each mechanism carries delivery_type: guaranteed, share_of_voice or non_guaranteed. Loop and rotary buys are share_of_voice; a domination is guaranteed plus sole exclusivity. Hands off to OpenDirect and the Deals API (PR #145). PR #147, #148.", "daypart": "time_zone: viewer_local means each screen's own zone. A play is inside a window when it starts inside it. PR #148, #149.", "geo": "AdCOM Geo per screen, lat/long optional; point_radius is the one new key (deck issue 03).", "formats": "The AdCOM Placement spec for the screen (Dooh.etime, dpi). The registry has no dooh/* entries yet (OQ-4, #5).", "hold_terms": "Held per screen and hour; maps to OpenDirect bookingstatus and reservation expiry (deck issue 09, #77).", "properties": "Each property carries venue_type, allocation, screens[] and the owner's domain (OpenRTB dooh.domain). PR #149.", "measurement_source": "On an impression-counted line, controlling_measurement.counted_by must be the multiplier's source. PR #147.", "serving_mode": "scheduled: the owner's scheduler pushes plays to the player. PR #150.", "exclusivity": "separation: location or paid_zone (PR #146).", "shortfall_remedy": "makegood_window and makegood_type (PR #147).", "cancellation_policy": "Fees step down by time before start (60/30/7 days), percentage or fixed (#85, PR #146).", "addressable_scale": "Comes from plays × multiplier over the selected screens and hours.", "brief_ref": "Most OOH is a custom response to a brief. The seller's agent checks the brief first and may return brief_rejected with a reason such as insufficient_detail. The sender is always disclosed, and a minimum is needed before price shows (JCDecaux/VIOOH call 4 Nov; deck).", "type": "Mostly custom. Standard still fits packaged networks and direct deals (18 Nov)."},
+  profiles:"ooh"},
+ "ooh-static":{label:"ooh",medium:"static",status:"agreed",statusText:"Direction agreed in the OOH sub-group, 18 Nov; static details still open",
+  sum:"channel: ooh switches on the shared OOH profile; medium: static adds posting cycles, printed material and installation. Draft 1 has no channel for it, and no PR carries these fields yet.",
+  absent:{"third_party_tags": "No ad tags on a printed face. premesh, #102 comment.", "device": "No device to target. premesh, #102 comment.", "frequency_cap": "A poster cannot cap frequency. premesh, #102 comment.", "serving_mode": "Nothing is served. premesh, #102 comment.", "deal_id_issuance": "No programmatic deal on a printed face. premesh, #102 comment.", "activation_route": "Audience is a planning figure; nothing to activate. premesh, #102 comment.", "addressable_scale": "Impression-based scale doesn't apply to a posted unit. premesh, #102 comment.", "creative_delivery": "Inferred: material is shipped to the plant, not delivered by tag or API.", "assets[]": "Inferred: replaced by material in the static block.", "buyer_supplied": "Inferred: no addressable delivery, so no buyer segments to match.", "environments": "Inferred: no static environment values are proposed; venue_type carries it (#90, PR #119)."},
+  reads:{"channel":"channel: ooh with medium: digital or static (experiential later), decided 18 Nov. Digital-only fields appear only when medium is digital. A line mixing static and digital needs one pricing basis, otherwise it is two lines. GitHub threads still propose ooh and dooh as peer channels (#49, PR #119). Static-only keys may sit in one ooh object on the line (#125, #131).","committed_metrics[]": "Audience is a planning figure, not committed. Static always trades per spot or panel; impressions are guidance only (18 Nov).", "pricing[]": "Cost per frame (CPF) or fixed, as OpenDirect investment. No per-unit-period cost method is proposed; FLAT or TIME weeks are nearest (PR #146).", "commitment": "basis: unit_periods (N units for N cycles) is asked for but not adopted (#102, #125).", "availability": "unit: unit_periods, one unit for one period such as a board for a 4-week cycle (PR #146).", "materials_due": "An offset before flight start (PR #152 before_start) or before posting (asked, #125), since flights move: bus wrap about 30 days, 2-sheet about 14.", "geo": "AdCOM Geo per frame (deck issue 03).", "hold_terms": "Held per frame and cycle; maps to OpenDirect bookingstatus (deck issue 09).", "cancellation_policy": "notice_reference: install_date, because material and labour are already committed; completed production stays owed (PR #146, #85).", "production": "Who prints, installs and pays (18 Nov). See production in the static block.", "formats": "ooh/* entries that declare printed material (print size, substrate, bleed), asked in #5. No ids proposed yet.", "transaction_mechanism": "A domination is guaranteed delivery plus sole exclusivity with separation location or paid_zone (PR #147, #146).", "exclusivity": "separation: location or paid_zone (PR #146).", "shortfall_remedy": "Makegood for a late or missed posting is still open (deck issue 07).", "brief_ref": "Most OOH is a custom response to a brief. The seller's agent checks the brief first and may return brief_rejected with a reason such as insufficient_detail. The sender is always disclosed, and a minimum is needed before price shows (JCDecaux/VIOOH call 4 Nov; deck).", "type": "Mostly custom. Standard still fits packaged networks and direct deals (18 Nov)."},
+  profiles:"ooh"},
+ "linear-trad":{"label": "linear_tv", "medium": "traditional", "status": "disc", "statusText": "Fields proposed by the linear sub-group; first session 4 Dec", "sum": "Draft 1 has no linear channel (#44); PR #119 leaves it out on purpose. Proposal Store already carries linear_tv as a channel value. Traditional linear sells spots on networks and stations, guaranteed on a demo and a ratings currency, with ADUs as the makegood.", "absent": {"environments": "Linear sits outside the AdCOM environment table (#90, PR #119).", "device": "Inferred: nothing to target by device on broadcast.", "third_party_tags": "Inferred: no ad tags on a broadcast spot.", "frequency_cap": "Inferred: broadcast can't cap frequency per household.", "activation_route": "Inferred: nothing addressable to activate on traditional linear.", "buyer_supplied": "Inferred: no buyer segments to match on traditional linear.", "addressable_scale": "Inferred: replaced by the demo audience and its ratings."}, "reads": {"channel": "Proposed: linear_tv, with addressable as a sub-type here (placeholder name). Both are for the TV sub-group (Linear + Addressable), first session 4 Dec. #44 asks that sellers MUST NOT label linear as video or ctv.", "committed_metrics[]": "Audience guarantees on a demo and ratings basis (impressions or GRPs), not viewable or completion rate (#44).", "measurement_source": "The ratings source and currency: Nielsen or an alternative, on C3, C7 or Live+SD (#44, DataFuelX 13 Oct).", "pricing[]": "Priced per spot or on audience (CPM or CPP on the demo) against the selling title; :15s priced off :30s (task force 19 Oct).", "daypart": "Industry dayparts and the broadcast day, often 06:00 to 05:59 (PR #123 question 6).", "geo": "Markets as DMAs; national, spot and multi-market buys.", "formats": "Spot length (:15, :30, :60). No video/* registry entry fits broadcast.", "shortfall_remedy": "ADUs: free spots to make good an audience shortfall.", "hold_terms": "Holds need linear-specific treatment (DataFuelX 13 Oct).", "cancellation_policy": "Upfront options cancel a share per quarter (#98).", "transaction_mechanism": "No IAB downstream standard is listed for linear (#44). Execution goes to the broadcaster's traffic system, such as WideOrbit, after human approval (TelevisaUnivision 23 Oct).", "serving_mode": "Spots air in the broadcast; nothing is served per viewer.", "content_detail": "Replaced by programs and selling titles."}, "profiles": "linear"},
+ "linear-addr":{"label": "linear_tv", "medium": "addressable", "status": "disc", "statusText": "Fields proposed by Ampersand; first TV session 4 Dec", "sum": "Addressable linear delivers impressions to matched households in linear, VOD and some streaming. It keeps the linear profile and adds matching, reach and holdouts. It reads more like CTV than traditional linear.", "absent": {"environments": "Addressable linear on a set-top box (device type 7) does not match the ctv row (PR #119).", "third_party_tags": "Inferred: delivery runs through the operator's platform, not ad tags."}, "reads": {"channel": "Proposed: linear_tv, with addressable as a sub-type here (placeholder name). Both are for the TV sub-group (Linear + Addressable), first session 4 Dec. #44 asks that sellers MUST NOT label linear as video or ctv.", "committed_metrics[]": "Impressions to matched households; the demo guarantee may still apply.", "frequency_cap": "Basis is household.", "audiences": "The households to match; see match fields in Audience.", "addressable_scale": "Matched households and total unique reach (Ampersand).", "measurement_source": "The ratings source and currency: Nielsen or an alternative, on C3, C7 or Live+SD (#44, DataFuelX 13 Oct).", "pricing[]": "CPM on delivered addressable impressions.", "geo": "Markets as DMAs.", "transaction_mechanism": "No IAB downstream standard is listed for linear (#44). Execution goes to the broadcaster's traffic system, such as WideOrbit, after human approval (TelevisaUnivision 23 Oct).", "device": "Set-top box (AdCOM device type 7) as well as CTV and VOD."}, "profiles": "linear"},
+ "print-news":{"label": "print", "status": "disc", "statusText": "Proposed in #102 to #106; print session 2 Dec; likely 1.1", "sum": "Newspapers: space ads sized in columns × millimetres, daily or weekly issues with short deadlines, regional and zoned editions. Shares the print profile with magazines.", "absent": {"activation_route": "Nothing addressable to activate (#102).", "buyer_supplied": "No buyer segments to match (#102).", "third_party_tags": "No ad tags in print (#102).", "device": "No device (#102).", "daypart": "No time of day (#102).", "frequency_cap": "Can't cap a printed page (#102).", "serving_mode": "Nothing is served (#102).", "deal_id_issuance": "No programmatic deal (#102).", "eligible_bidders[]": "No DSP seats (#102).", "buyer_requirements": "No seat or DSP requirements (#102)."}, "reads": {"channel": "Proposed: print, with publication.type newspaper, magazine or supplement and environments print_newspaper, print_magazine, print_insert (#102). Shown here as one channel with a sub-type, the same pattern the OOH group chose on 18 Nov. Inserts ride in either and are priced by weight tier.", "environments": "print_newspaper, print_magazine, print_insert (#102).", "creative_delivery": "Adds method file_transfer; material goes through a hub such as DUON (#102).", "pricing[]": "New cost methods per_insertion, per_mm, per_thousand_copies; agreed_rate applies selected deltas then adjustments in order, excluding agency commission (#103).", "commitment": "basis: insertions; flight dates derive from the selected issues (#102, #105).", "availability": "unit: insertions or pages (#102).", "addressable_scale": "circulation × selected insertions, recomputed for the run scope (#102).", "committed_metrics[]": "{ metric: circulation, basis: <audit body> }. Readership is planning only, not a guarantee (#102, #106).", "measurement_source": "Circulation audit for guarantees (AAM in the US, IVW in Germany); readership surveys (ma, AWA) for planning (#102, AAM call 9 Oct).", "shortfall_remedy": "A re-run in a later issue or a credit (#102).", "reporting": "Aggregate; delivery is proof of publication (#102).", "buying_route": "DIRECT_PUBLISHER (#102).", "transaction_mechanism": "DIRECT_IO only (#102).", "supported_order_systems[]": "The publisher's order system, such as ADvendio (#102).", "hold_status": "Optional and short; expires at booking close and never converts automatically (#105).", "materials_due": "Derived per insertion from materials_close (#105).", "geo": "Distribution area (#102).", "properties": "Reuse for publications, or replace with print.publication: still to decide (#102)."}, "medium": "newspaper", "profiles": [{"title": "print profile · channel: print", "status": "disc", "note": "BCN and the MVFP print working group, #102 to #106, plus the AAM call (9 Oct). One print channel; newspaper and magazine share most fields and differ in how space is sold, how often issues come out, and how material arrives.", "refs": [102, 103, 104, 105, 106], "groups": [{"g": "x", "f": [{"n": "print.publication", "m": "seller-set", "st": "issue", "row": "Inventory", "d": "The title: id, name, type (newspaper, magazine, supplement), frequency and language. One line item is one publication.", "e": "print:\n  publication:\n    publication_id: \"pub-wk-01\"\n    title: \"Business Weekly\"\n    type: magazine\n    frequency: weekly", "src": "#102", "aka": "", "open": "", "prop": true}, {"n": "insertion_schedule", "m": "selectable", "st": "issue", "row": "Inventory", "d": "The issues on offer, each with insertion_id, publication_date, booking_close and materials_close. Generic: also fits podcast episodes and takeover days.", "e": "insertion_schedule:\n  available:\n    - { insertion_id: \"2027-07\",\n        publication_date: 2027-02-12,\n        booking_close: 2027-01-29,\n        materials_close: 2027-02-02 }\n  max_select: 6", "src": "#105 · #102", "aka": "posting_schedule (static OOH, #125)", "open": "With insertions selected, flight_start and flight_end become derived.", "prop": true}, {"n": "placement_options", "m": "selectable", "st": "issue", "row": "Inventory", "d": "Positions such as back cover, inside front cover or first right-hand page, priced as delta_pct or delta_flat. Premium positions can be on_request.", "e": "placement_options:\n  available:\n    - { id: back_cover, status: on_request }\n  pricing: { back_cover: { delta_pct: 25 } }", "src": "#105", "aka": "", "open": "", "prop": true}, {"n": "print.run_scope", "m": "selectable", "st": "issue", "row": "Inventory", "d": "Full run, or named regional or partial editions with their own circulation and price. Several can be picked.", "e": "print:\n  run_scope:\n    available: [full, nielsen_1, nielsen_2]\n    included: [full]", "src": "#102", "aka": "", "open": "", "prop": true}, {"n": "print.ink", "m": "selectable", "st": "issue", "row": "Creative", "d": "Colour: 4c, 2c, 1c or black and white, with price per option.", "e": "print:\n  ink:\n    available: [4c, bw]\n    included: [bw]\n    pricing: { 4c: { delta_pct: 30 } }", "src": "#102", "aka": "", "open": "", "prop": true}, {"n": "print/* formats", "m": "selectable", "st": "issue", "row": "Creative", "d": "Starter format ids: page-full, page-half, spread, space-column, insert-loose, insert-bound, special. Specs give trim, bleed, safe area, colour profile and PDF/X.", "e": "formats:\n  available: [\"print/page-full\",\n              \"print/page-half-h\"]", "src": "#104 · OQ-4", "aka": "", "open": "", "prop": true}, {"n": "print.circulation", "m": "seller-set", "st": "issue", "row": "Audience", "d": "Circulation per insertion: basis (printed, distributed, sold), quantity, audit body and date. Distributed is the German planning basis, audited by IVW.", "e": "print:\n  circulation:\n    basis: distributed\n    quantity: 182000\n    audited_by: IVW\n    as_of: 2026-Q3", "src": "#102 · #106", "aka": "", "open": "", "prop": true}, {"n": "pricing[].adjustments[]", "m": "seller-set", "st": "issue", "row": "Commercial", "d": "Ordered rate-card steps: frequency, volume, client group, agency, early payment, surcharge. Each has a percent or flat value, an optional condition, and whether it is discountable.", "e": "adjustments:\n  - { sequence: 1, type: frequency,\n      value_pct: -5,\n      condition: \"min 2 insertions\" }\n  - { sequence: 2, type: agency,\n      value_pct: -15 }", "src": "#103", "aka": "", "open": "Generic: any channel with rate-card discounts could use it.", "prop": true}, {"n": "components (Kombi)", "m": "seller-set", "st": "issue", "row": "Commercial", "d": "A combination rate across titles, sold as its own line item listing the titles it covers, rather than a binding rule between line items.", "e": "components: [\"pub-wk-01\", \"pub-mo-04\"]", "src": "#103 · #106", "aka": "min_line_items (OQ-5)", "open": "", "prop": true}, {"n": "insert tiers", "m": "seller-set", "st": "issue", "row": "Commercial", "d": "Insert pricing by weight tier (up to 20 g, up to 30 g), with format, folding and how it is attached.", "e": "insert_tiers:\n  - { max_g: 20, per_thousand: 95.00 }\n  - { max_g: 30, per_thousand: 110.00 }", "src": "#103", "aka": "", "open": "", "prop": true}, {"n": "print.proof_of_publication", "m": "selectable", "st": "issue", "row": "Guarantees", "d": "Tear sheet, full copy or digital PDF, with quantity and price.", "e": "print:\n  proof_of_publication:\n    available: [tear_sheet, digital_pdf]\n    included: [digital_pdf]", "src": "#102", "aka": "", "open": "", "prop": true}, {"n": "circulation verification", "m": "seller-set", "st": "call", "row": "Guarantees", "d": "Who audits the circulation figure and how a buyer can check it: AAM in the US, IVW in Germany. AAM proposed that a buyer agent verifies the claim against AAM directly instead of trusting the publisher.", "e": "circulation_verification:\n  audited_by: AAM\n  member_id: \"aam-000123\"\n  verify: \"query AAM with the member id\"", "src": "AAM call 9 Oct · #106 · task force 19 Oct", "aka": "", "open": "AAM wants a pilot publisher before anything is specified.", "prop": true}]}]}, {"title": "newspaper adds", "status": "disc", "note": "Newspapers mostly sell space (columns × millimetres) in daily or weekly issues with short deadlines. Which fields are newspaper-only is my reading of #104 and #105; the filings don't split them.", "refs": [104, 105, 103], "groups": [{"g": "x", "f": [{"n": "space", "m": "settable", "st": "issue", "row": "Inventory", "d": "Space-based ads: columns and height in millimetres, within bounds.", "e": "space:\n  columns: { allowed: [2, 3, 4] }\n  height_mm: { min: 50, max: 300 }", "src": "#105 · #104", "aka": "", "open": "", "prop": true}, {"n": "cost_method: per_mm", "m": "seller-set", "st": "issue", "row": "Commercial", "d": "Space ads priced per millimetre (column-millimetre), the usual newspaper rate-card unit.", "e": "pricing:\n  - { cost_method: per_mm, gross_rate: 6.80,\n      currency: EUR }", "src": "#103 · #105", "aka": "", "open": "Newspaper-specific emphasis is my reading; #103 proposes the cost method for print generally.", "prop": true}, {"n": "daily issue calendar", "m": "selectable", "st": "issue", "row": "Inventory", "d": "Daily or weekly issues with short booking and material deadlines, often one or two days before publication.", "e": "insertion_schedule:\n  available:\n    - { insertion_id: \"2027-02-12\",\n        booking_close: 2027-02-10,\n        materials_close: 2027-02-11 }", "src": "#105", "aka": "", "open": "Deadlines are illustrative.", "prop": true}]}]}]},
+ "print-mag":{"label": "print", "status": "disc", "statusText": "Proposed in #102 to #106; print session 2 Dec; likely 1.1", "sum": "Magazines: page units and special formats, weekly or monthly issues with longer lead times, material through a hub such as DUON. Shares the print profile with newspapers.", "absent": {"activation_route": "Nothing addressable to activate (#102).", "buyer_supplied": "No buyer segments to match (#102).", "third_party_tags": "No ad tags in print (#102).", "device": "No device (#102).", "daypart": "No time of day (#102).", "frequency_cap": "Can't cap a printed page (#102).", "serving_mode": "Nothing is served (#102).", "deal_id_issuance": "No programmatic deal (#102).", "eligible_bidders[]": "No DSP seats (#102).", "buyer_requirements": "No seat or DSP requirements (#102)."}, "reads": {"channel": "Proposed: print, with publication.type newspaper, magazine or supplement and environments print_newspaper, print_magazine, print_insert (#102). Shown here as one channel with a sub-type, the same pattern the OOH group chose on 18 Nov. Inserts ride in either and are priced by weight tier.", "environments": "print_newspaper, print_magazine, print_insert (#102).", "creative_delivery": "Adds method file_transfer; material goes through a hub such as DUON (#102).", "pricing[]": "New cost methods per_insertion, per_mm, per_thousand_copies; agreed_rate applies selected deltas then adjustments in order, excluding agency commission (#103).", "commitment": "basis: insertions; flight dates derive from the selected issues (#102, #105).", "availability": "unit: insertions or pages (#102).", "addressable_scale": "circulation × selected insertions, recomputed for the run scope (#102).", "committed_metrics[]": "{ metric: circulation, basis: <audit body> }. Readership is planning only, not a guarantee (#102, #106).", "measurement_source": "Circulation audit for guarantees (AAM in the US, IVW in Germany); readership surveys (ma, AWA) for planning (#102, AAM call 9 Oct).", "shortfall_remedy": "A re-run in a later issue or a credit (#102).", "reporting": "Aggregate; delivery is proof of publication (#102).", "buying_route": "DIRECT_PUBLISHER (#102).", "transaction_mechanism": "DIRECT_IO only (#102).", "supported_order_systems[]": "The publisher's order system, such as ADvendio (#102).", "hold_status": "Optional and short; expires at booking close and never converts automatically (#105).", "materials_due": "Derived per insertion from materials_close (#105).", "geo": "Distribution area (#102).", "properties": "Reuse for publications, or replace with print.publication: still to decide (#102)."}, "medium": "magazine", "profiles": [{"title": "print profile · channel: print", "status": "disc", "note": "BCN and the MVFP print working group, #102 to #106, plus the AAM call (9 Oct). One print channel; newspaper and magazine share most fields and differ in how space is sold, how often issues come out, and how material arrives.", "refs": [102, 103, 104, 105, 106], "groups": [{"g": "x", "f": [{"n": "print.publication", "m": "seller-set", "st": "issue", "row": "Inventory", "d": "The title: id, name, type (newspaper, magazine, supplement), frequency and language. One line item is one publication.", "e": "print:\n  publication:\n    publication_id: \"pub-wk-01\"\n    title: \"Business Weekly\"\n    type: magazine\n    frequency: weekly", "src": "#102", "aka": "", "open": "", "prop": true}, {"n": "insertion_schedule", "m": "selectable", "st": "issue", "row": "Inventory", "d": "The issues on offer, each with insertion_id, publication_date, booking_close and materials_close. Generic: also fits podcast episodes and takeover days.", "e": "insertion_schedule:\n  available:\n    - { insertion_id: \"2027-07\",\n        publication_date: 2027-02-12,\n        booking_close: 2027-01-29,\n        materials_close: 2027-02-02 }\n  max_select: 6", "src": "#105 · #102", "aka": "posting_schedule (static OOH, #125)", "open": "With insertions selected, flight_start and flight_end become derived.", "prop": true}, {"n": "placement_options", "m": "selectable", "st": "issue", "row": "Inventory", "d": "Positions such as back cover, inside front cover or first right-hand page, priced as delta_pct or delta_flat. Premium positions can be on_request.", "e": "placement_options:\n  available:\n    - { id: back_cover, status: on_request }\n  pricing: { back_cover: { delta_pct: 25 } }", "src": "#105", "aka": "", "open": "", "prop": true}, {"n": "print.run_scope", "m": "selectable", "st": "issue", "row": "Inventory", "d": "Full run, or named regional or partial editions with their own circulation and price. Several can be picked.", "e": "print:\n  run_scope:\n    available: [full, nielsen_1, nielsen_2]\n    included: [full]", "src": "#102", "aka": "", "open": "", "prop": true}, {"n": "print.ink", "m": "selectable", "st": "issue", "row": "Creative", "d": "Colour: 4c, 2c, 1c or black and white, with price per option.", "e": "print:\n  ink:\n    available: [4c, bw]\n    included: [bw]\n    pricing: { 4c: { delta_pct: 30 } }", "src": "#102", "aka": "", "open": "", "prop": true}, {"n": "print/* formats", "m": "selectable", "st": "issue", "row": "Creative", "d": "Starter format ids: page-full, page-half, spread, space-column, insert-loose, insert-bound, special. Specs give trim, bleed, safe area, colour profile and PDF/X.", "e": "formats:\n  available: [\"print/page-full\",\n              \"print/page-half-h\"]", "src": "#104 · OQ-4", "aka": "", "open": "", "prop": true}, {"n": "print.circulation", "m": "seller-set", "st": "issue", "row": "Audience", "d": "Circulation per insertion: basis (printed, distributed, sold), quantity, audit body and date. Distributed is the German planning basis, audited by IVW.", "e": "print:\n  circulation:\n    basis: distributed\n    quantity: 182000\n    audited_by: IVW\n    as_of: 2026-Q3", "src": "#102 · #106", "aka": "", "open": "", "prop": true}, {"n": "pricing[].adjustments[]", "m": "seller-set", "st": "issue", "row": "Commercial", "d": "Ordered rate-card steps: frequency, volume, client group, agency, early payment, surcharge. Each has a percent or flat value, an optional condition, and whether it is discountable.", "e": "adjustments:\n  - { sequence: 1, type: frequency,\n      value_pct: -5,\n      condition: \"min 2 insertions\" }\n  - { sequence: 2, type: agency,\n      value_pct: -15 }", "src": "#103", "aka": "", "open": "Generic: any channel with rate-card discounts could use it.", "prop": true}, {"n": "components (Kombi)", "m": "seller-set", "st": "issue", "row": "Commercial", "d": "A combination rate across titles, sold as its own line item listing the titles it covers, rather than a binding rule between line items.", "e": "components: [\"pub-wk-01\", \"pub-mo-04\"]", "src": "#103 · #106", "aka": "min_line_items (OQ-5)", "open": "", "prop": true}, {"n": "insert tiers", "m": "seller-set", "st": "issue", "row": "Commercial", "d": "Insert pricing by weight tier (up to 20 g, up to 30 g), with format, folding and how it is attached.", "e": "insert_tiers:\n  - { max_g: 20, per_thousand: 95.00 }\n  - { max_g: 30, per_thousand: 110.00 }", "src": "#103", "aka": "", "open": "", "prop": true}, {"n": "print.proof_of_publication", "m": "selectable", "st": "issue", "row": "Guarantees", "d": "Tear sheet, full copy or digital PDF, with quantity and price.", "e": "print:\n  proof_of_publication:\n    available: [tear_sheet, digital_pdf]\n    included: [digital_pdf]", "src": "#102", "aka": "", "open": "", "prop": true}, {"n": "circulation verification", "m": "seller-set", "st": "call", "row": "Guarantees", "d": "Who audits the circulation figure and how a buyer can check it: AAM in the US, IVW in Germany. AAM proposed that a buyer agent verifies the claim against AAM directly instead of trusting the publisher.", "e": "circulation_verification:\n  audited_by: AAM\n  member_id: \"aam-000123\"\n  verify: \"query AAM with the member id\"", "src": "AAM call 9 Oct · #106 · task force 19 Oct", "aka": "", "open": "AAM wants a pilot publisher before anything is specified.", "prop": true}]}]}, {"title": "magazine adds", "status": "disc", "note": "Magazines sell page units and special formats in weekly or monthly issues; German magazine material goes through DUON. Which fields are magazine-only is my reading of #102 and #104.", "refs": [102, 104], "groups": [{"g": "x", "f": [{"n": "page formats", "m": "selectable", "st": "issue", "row": "Creative", "d": "Page-unit ads: full page, half page horizontal or vertical, third, quarter, spread, with price by unit.", "e": "formats:\n  available: [\"print/page-full\",\n              \"print/page-half-v\", \"print/spread\"]", "src": "#104", "aka": "", "open": "", "prop": true}, {"n": "print.material_reference", "m": "seller-set", "st": "issue", "row": "Creative", "d": "Where the print material is: the material hub's id (DUON in Germany) and its status. Set after booking and updatable, because material has its own lifecycle.", "e": "print:\n  material_reference:\n    system: DUON\n    id: \"D-449120\"\n    status: delivered", "src": "#102 · #104", "aka": "", "open": "", "prop": true}, {"n": "special formats", "m": "selectable", "st": "issue", "row": "Creative", "d": "Gatefold, cover wrap, sampling, die-cut, with details in the format's specs.", "e": "formats:\n  available: [\"print/special\"]\n# specs: { kind: gatefold, panels: 3 }", "src": "#104", "aka": "", "open": "", "prop": true}, {"n": "readership (planning)", "m": "seller-set", "st": "issue", "row": "Audience", "d": "Readership surveys (ma, AWA in Germany) for planning and reach reporting. Not a guarantee: circulation is.", "e": "readership:\n  source: ma\n  readers_per_issue: 1240000", "src": "#102 · #106", "aka": "", "open": "", "prop": true}]}]}]},
+ "mobile":{"label": "mobile", "status": "none", "statusText": "Not proposed as a channel; mobile is an environment in draft 1", "sum": "Mobile app and mobile web. Draft 1 has no mobile channel: mobile inventory is display or video with environments app_mobile or web_mobile, and #90 / PR #119 keep it that way. The fields here come from the app identity and placement threads. A typical product is a run-of-network package across many apps, with a description and supported audiences (call, 10 Sep).", "absent": {}, "reads": {"channel": "Not a channel in draft 1 or any open PR. #90 / PR #119 define channel in AdCOM terms, where mobile is the environment of a display or video impression. Adding mobile as a channel would need its own change request.", "environments": "app_mobile or web_mobile.", "device": "Phone or tablet (AdCOM device types 4 and 5).", "properties": "Apps carry store and bundle ids (PR #149).", "formats": "display/* or video/* sizes for phones, such as 320x50 and 300x250; rewarded and interstitial come from placement.", "frequency_cap": "Basis is device (the advertising id).", "measurement_source": "OMID-capable verification in apps."}, "profiles": [{"title": "mobile profile · channel: mobile", "status": "disc", "note": "No issue proposes mobile as a channel: draft 1 and #90 / PR #119 treat mobile as an environment (app_mobile, web_mobile) under display or video. These fields come from the app and placement threads. No mobile partner has contributed beyond app ids (InMobi call, 28 Oct); Tech Lab's donated Agentic Mobile framework is the obvious source to mine next.", "refs": [15, 89, 88, 25, "PR 17", "PR 120", "PR 149", "PR 71"], "groups": [{"g": "x", "f": [{"n": "properties.apps[]", "m": "selectable", "st": "pr", "row": "Inventory", "d": "App identity per property: store, bundle, store URL and developer domain, keyed as the OpenRTB app object. Each property carries domains, apps or both.", "e": "properties:\n  available:\n    - id: news-app\n      apps:\n        - { store: apple, bundle: \"1234567890\",\n            developer_domain: \"examplepub.example\" }", "src": "PR #149 · PR #17 · #15", "aka": "", "open": "", "prop": true}, {"n": "app-ads.txt relationship", "m": "seller-set", "st": "pr", "row": "Inventory", "d": "The seller's relationship to each app (direct or reseller), checked against app-ads.txt on the developer domain.", "e": "seller_relationship: direct", "src": "PR #149 · #88", "aka": "", "open": "", "prop": true}, {"n": "placement.instl", "m": "seller-set", "st": "pr", "row": "Inventory", "d": "Interstitial or full-screen placement, as AdCOM DisplayPlacement.instl.", "e": "placement:\n  instl: 1", "src": "PR #120 · #89", "aka": "", "open": "", "prop": true}, {"n": "placement.reward", "m": "seller-set", "st": "pr", "row": "Inventory", "d": "The user gets a reward for watching, as AdCOM Placement.reward.", "e": "placement:\n  reward: 1", "src": "PR #120 · #89 · PR #150", "aka": "", "open": "", "prop": true}, {"n": "placement.api", "m": "seller-set", "st": "pr", "row": "Creative", "d": "API frameworks the placement supports, such as MRAID and OMID, so rich media and verification work in the app.", "e": "placement:\n  api: [5, 7]   # MRAID 3.0, OMID 1.0", "src": "PR #120 · #89", "aka": "", "open": "", "prop": true}, {"n": "exclusions.app_bundle", "m": "supplied", "st": "pr", "row": "Targeting", "d": "Apps the buyer won't run on, as { platform, bundle }.", "e": "exclusions:\n  app_bundle:\n    - { platform: android,\n        bundle: \"com.example.game\" }", "src": "PR #71 · #25", "aka": "", "open": "", "prop": true}]}]}]}
+};
+var OOH_SHARED={"title": "OOH profile · channel: ooh", "status": "agreed", "note": "Shared by digital and static, because buyers plan out-of-home as one medium. Reuses AdCOM, OpenOOH, OpenRTB 2.6 and OpenDirect 2.1 names. Sources: OOH sub-group deck and session (18 Nov), JCDecaux/VIOOH call (4 Nov), Intersection call (29 Oct), and the issues and PRs linked on each field.", "refs": [49, 96, 125, "PR 146", "PR 147", "PR 148", "PR 149"], "groups": [{"g": "Unit", "f": [{"n": "venue_type", "m": "seller-set", "st": "decided", "d": "Where the face or screen is, from AdCOM's DOOH Venue Taxonomies list. Required on every OOH unit, on OpenOOH 1.2; track Venue Taxonomy 2.0 for a later version.", "e": "venue_type:\n  taxonomy: 5        # OpenOOH\n  ids: [\"10502\"]   # subway platform", "src": "Deck issue 02 · session 18 Nov · #96 · PR #148 · PR #149", "aka": "#134 desk test used a string (\"transit.tram_shelter\"); an earlier draft used { taxonomy, id }.", "open": "OpenOOH 1.2 is not yet a value in AdCOM's list; that is a request to the AdCOM group.", "prop": true}, {"n": "frames", "m": "selectable", "st": "decided", "d": "Frame ids from a named data source: SPACE in the UK, Geopath in the US, or the owner's own list. Optional. As OpenDirect inventory.frames.", "e": "frames:\n  datasource: geopath\n  ids: [\"12345\", \"12346\"]", "src": "Deck issue 02 · session 18 Nov · OpenDirect 2.1", "aka": "", "open": "", "prop": true}, {"n": "spec (AdCOM Placement)", "m": "seller-set", "st": "decided", "d": "Physical or screen spec as an AdCOM Placement: w, h, unit (inches or cm), mime. Digital adds Dooh.etime and dpi. No new frame_type list.", "e": "spec: { w: 48, h: 14, unit: ft }", "src": "Deck issue 02 · #84", "aka": "", "open": "", "prop": true}, {"n": "allocation", "m": "selectable", "st": "pr", "d": "all (default): the line runs on every listed unit. seller_allocated: the seller picks units from a pool, with a minimum count.", "e": "allocation: seller_allocated", "src": "PR #148 · PR #149 · #96 · #125 comment", "aka": "", "open": "PR text covers screens only; #125 asks the same rule for static (\"40 2-sheets downtown, we assign the faces\").", "prop": true}, {"n": "framecount", "m": "settable", "st": "deck", "d": "How many frames or screens the line item gets, as OpenDirect framecount. Replaces PR #148's min_screens.", "e": "framecount: 40", "src": "Deck issues 04, 06 · OpenDirect 2.1", "aka": "min_screens (PR #148)", "open": "", "prop": true}, {"n": "location hierarchy", "m": "selectable", "st": "issue", "d": "Buy at network, line, station or area level and let the seller pick the faces inside.", "e": "", "src": "#81 · #83 · #52", "aka": "", "open": "No field names yet. Partly answered by allocation: seller_allocated with one property per station.", "prop": true}, {"n": "quality / premium class", "m": "seller-set", "st": "issue", "d": "Visibility, surroundings, illumination, facing, premium or landmark class of a face or screen.", "e": "", "src": "#84", "aka": "", "open": "No field names yet.", "prop": true}]}, {"g": "Location", "f": [{"n": "geo (AdCOM Geo)", "m": "seller-set", "st": "decided", "d": "Location per frame or screen as an AdCOM Geo: lat, lon, country, region, metro, city (UN/LOCODE), zip, utcoffset. Lat/long recommended, not required: moving media and audience packages may not disclose it.", "e": "geo: { lat: 40.71, lon: -74.01,\n       metro: \"501\" }", "src": "Deck issue 03 · session 18 Nov · #81", "aka": "PR #149: screens[].lat / lon · #134: screen_location {lat, lon}", "open": "", "prop": true}, {"n": "fixed", "m": "seller-set", "st": "decided", "d": "1 fixed, 2 movable, as AdCOM Dooh.fixed. A movable unit carries no lat/long.", "e": "fixed: 2   # bus screen", "src": "Deck issue 03 · AdCOM 1.0", "aka": "movable: true (PR #149)", "open": "", "prop": true}, {"n": "point_radius", "m": "settable", "st": "decided", "d": "Target by point and radius. The only new location key.", "e": "targeting:\n  point_radius: { lat: 40.75, lon: -73.99,\n                  m: 500 }", "src": "Deck issue 03 · Intersection call 29 Oct", "aka": "", "open": "", "prop": true}, {"n": "geographic distribution", "m": "settable", "st": "issue", "d": "Coverage rules by area: mandatory areas, minimum presence, share of budget per area. Multi-market plans are one line item per market in a package.", "e": "", "src": "#55 · JCDecaux/VIOOH call 4 Nov", "aka": "", "open": "No field names yet.", "prop": true}]}, {"g": "Audience", "f": [{"n": "audience_metrics", "m": "derived", "st": "decided", "d": "Planning figures: impressions, reach, cover, frequency. Say impressions, not impacts. Trade on the market's measurement body (Geopath, Route, JIC); MRC OOH types optional. On static, impressions are guidance only.", "e": "audience_metrics:\n  impressions: 2000000\n  reach: 0.31", "src": "Deck issue 05 · session 18 Nov · OpenDirect 2.1", "aka": "impacts (OpenDirect, UK term)", "open": "", "prop": true}, {"n": "measurement detail", "m": "seller-set", "st": "issue", "d": "Methodology, provider, independent audit, reference period and metric definition behind audience figures.", "e": "", "src": "#51 · #82", "aka": "", "open": "No keys yet; partly answered by impression_multiplier on digital.", "prop": true}]}, {"g": "Proof", "f": [{"n": "proof_of_performance", "m": "seller-set", "st": "pr", "d": "Who keeps the delivery log and what evidence the buyer gets: play logs for digital, photos and install records for static. One type across both media.", "e": "proof_of_performance:\n  logged_by: seller\n  evidence: [play_log, photo]", "src": "PR #148 · deck issue 07 · #125", "aka": "Static thread proposes a selectable ooh.proof_of_performance {type, quantity, delivered_within}.", "open": "In PR text it sits under delivery_counting, which is digital-only; static has no home for it yet.", "prop": true}, {"n": "evidence[]", "m": "seller-set", "st": "pr", "d": "Open list of evidence types. PR core terms: play_log, photo, audit_report. Static adds install_record.", "e": "evidence: [play_log, photo, install_record]", "src": "PR #148 · deck issue 07", "aka": "posting_photo (premesh) · proof_of_posting (#102)", "open": "", "prop": true}, {"n": "logged_by", "m": "seller-set", "st": "pr", "d": "Whose log decides what counts as delivered: the owner's player log when bought direct, maybe the SSP's when bought through one. Agree it at commit.", "e": "logged_by: seller", "src": "PR #148 · #92 · deck issue 07", "aka": "", "open": "", "prop": true}]}, {"g": "Holds and avails", "f": [{"n": "avails_status", "m": "derived", "st": "deck", "d": "OpenDirect AvailsStatus: Available, Partially Available, Unavailable, with OOH reasons (Booked, Optioned, Prohibited, LocationDuplication, LocationJuxtaposition, ClientDuplication).", "e": "avails_status:\n  status: PartiallyAvailable\n  reason: Optioned", "src": "Deck issue 09 · #77 · OpenDirect 2.1", "aka": "", "open": "Map OpenProposal holds onto OpenDirect states one-to-one?", "prop": true}, {"n": "bookingstatus", "m": "derived", "st": "deck", "d": "OpenDirect booking states: Draft, PendingReservation, Reserved, PendingBooking, Booked. Pending states allow async human approval before anything goes live.", "e": "bookingstatus: PendingReservation", "src": "Deck issue 09 · Intersection call 29 Oct", "aka": "", "open": "", "prop": true}, {"n": "reserved_expiry", "m": "derived", "st": "deck", "d": "When a reservation lapses, as OpenDirect reservedexpirydate and reservedexpirytime.", "e": "reserved_expiry: \"2027-02-10T17:00Z\"", "src": "Deck issue 09 · OpenDirect 2.1", "aka": "hold_status.hold_expires_at", "open": "", "prop": true}]}, {"g": "Selling and rules", "f": [{"n": "prohibitions", "m": "seller-set", "st": "deck", "d": "Where brands can't run, by frame and data source: HFSS, alcohol by market, near schools. As OpenDirect prohibitions.", "e": "prohibitions:\n  - { datasource: space, target: HFSS,\n      frames: [..] }", "src": "Deck issue 10 · Intersection call 29 Oct · #53", "aka": "placement restrictions (#53)", "open": "Adopt OpenDirect's prohibitions for location rules?", "prop": true}, {"n": "exclusivity separation", "m": "selectable", "st": "pr", "d": "location: no competitor on any face at the site, static or digital. paid_zone: only past the fare line. A domination is guaranteed delivery plus sole exclusivity, not 100% share of voice.", "e": "exclusivity:\n  available:\n    - { id: dom, separation: location }", "src": "PR #146 · #98 · deck issue 10", "aka": "boundary: venue | paid_zone (asked, folded in)", "open": "Is a domination a package with exclusivity?", "prop": true}, {"n": "preemption", "m": "seller-set", "st": "pr", "d": "A later sale can preempt this line (for example a station domination), with the reason, least notice and remedy.", "e": "preemption:\n  reason: exclusivity\n  notice_duration: P14D\n  remedy: makegood", "src": "PR #146 · PR #147", "aka": "preemptible: true (asked)", "open": "", "prop": true}, {"n": "billing cycle", "m": "seller-set", "st": "pr", "d": "Invoice by back-to-back cycles, such as 4-week posting cycles, instead of calendar months.", "e": "billing:\n  invoice_period: cycle\n  cycle_length: P4W", "src": "PR #147 · #95 comment", "aka": "invoice_period: calendar_month (asked)", "open": "", "prop": true}, {"n": "makegood terms", "m": "selectable", "st": "pr", "d": "How far past flight end a makegood may run and what it gives: same unit, comparable unit or added time.", "e": "remedy_terms:\n  makegood_window: P28D\n  makegood_type: comparable_unit", "src": "PR #147 · #95 comment", "aka": "", "open": "What is a makegood for a late posting?", "prop": true}]}, {"g": "Service lines", "f": [{"n": "line_type", "m": "immutable", "st": "deck", "d": "media or service. Data and post-campaign studies (footfall, brand lift) need their own line items, priced CPM or flat.", "e": "line_type: service", "src": "Deck issue 08 · JCDecaux/VIOOH call 4 Nov", "aka": "", "open": "Is service a line type or its own channel? OOH only, or every channel?", "prop": true}, {"n": "service", "m": "seller-set", "st": "deck", "d": "What the service is: kind (footfall_study, brand_lift, audience_data, reporting), vendor, deliverable_due.", "e": "service:\n  kind: footfall_study\n  vendor: \"study-vendor.example\"\n  deliverable_due: P30D", "src": "Deck issue 08 · call 4 Nov", "aka": "", "open": "", "prop": true}, {"n": "bills_on", "m": "seller-set", "st": "deck", "d": "A service CPM can bill on another line's delivery. Names that media line.", "e": "bills_on: \"metro-platforms-dooh\"", "src": "Deck issue 08 · VIOOH on 4 Nov", "aka": "", "open": "", "prop": true}]}]};
+var OOH_MEDIUM={digital:{"title": "medium: digital adds", "status": "agreed", "note": "Mostly PR #148 and #149. On 18 Nov the group chose OpenDirect 2.1's loop terms (spot, spotbreaklength, shareoftime) over #148's names, all optional. Each field lists the name it replaces.", "refs": ["PR 148", "PR 149", 96, 92, 79, 93, 134], "groups": [{"g": "Screens", "f": [{"n": "screens[]", "m": "seller-set", "st": "pr", "d": "The screens in a property, each with id, location, time zone, operating hours and loop. A screen list is never required: with seller_allocated it may be shared after the campaign.", "e": "screens:\n  - screen_id: \"np-001\"\n    fixed: 1\n    geo: { lat: 40.71, lon: -74.01 }", "src": "PR #149 · #96 · session 18 Nov", "aka": "#134: a line-item dooh.screens map", "open": "", "prop": true}, {"n": "screen_id", "m": "seller-set", "st": "pr", "d": "The seller's id for the screen, as its play log carries it. A screen frequency cap counts by it.", "e": "screen_id: \"np-001\"", "src": "PR #149 · #96", "aka": "", "open": "", "prop": true}, {"n": "time_zone", "m": "seller-set", "st": "pr", "d": "The screen's IANA time zone. Operating hours read in it.", "e": "time_zone: America/New_York", "src": "PR #149 · #96", "aka": "OpenDirect timezone: Local | UTC", "open": "", "prop": true}, {"n": "operating_hours[]", "m": "seller-set", "st": "pr", "d": "When the screen is on, as { days[], start, before }. Only plays inside count; availability recomputes on it. Maps to OpenDirect time.days and time.hours. Durations go down to hours and minutes.", "e": "operating_hours:\n  - { days: [mon,tue,wed,thu,fri],\n      start: \"06:00\", before: \"23:00\" }", "src": "PR #149 · #79 · deck issue 04 · call 4 Nov", "aka": "", "open": "", "prop": true}, {"n": "hours exceptions", "m": "seller-set", "st": "comment", "d": "Holiday closures, extended hours or planned downtime stated before commitment.", "e": "", "src": "#96 comment · #148 comment · #79 comment", "aka": "", "open": "Shape left to the working group.", "prop": true}, {"n": "content_categories", "m": "seller-set", "st": "comment", "d": "What else plays in the loop (news, sports), as content categories on the property.", "e": "", "src": "#96 comment · #48", "aka": "", "open": "Depends on #48.", "prop": true}, {"n": "screen creative_policy", "m": "seller-set", "st": "comment", "d": "Creative rules for one screen, such as motion only in pedestrian zones.", "e": "", "src": "#134 comment", "aka": "", "open": "Maintainer view: a screen with different rules is its own line item.", "prop": true}]}, {"g": "Loop and share of voice", "f": [{"n": "spot", "m": "seller-set", "st": "decided", "d": "Spot length in seconds, as OpenDirect spot and AdCOM Dooh.etime.", "e": "spot: 10", "src": "Deck issue 04 · session 18 Nov", "aka": "loop.slot_s (PR #148) · spot_length_s (#134)", "open": "", "prop": true}, {"n": "spotbreaklength", "m": "seller-set", "st": "decided", "d": "The rest of the loop: loop length minus the spot, in seconds. Counts every item the loop plays, paid or not.", "e": "spotbreaklength: 50", "src": "Deck issue 04 · session 18 Nov", "aka": "loop.length_s − slot_s (PR #148) · loop_length_s (#134)", "open": "", "prop": true}, {"n": "shareoftime", "m": "derived", "st": "decided", "d": "Share of the loop the line item holds, as a percentage. 10s in a 60s loop is about 17%.", "e": "shareoftime: 17", "src": "Deck issue 04 · session 18 Nov", "aka": "derived share of voice (PR #148) · share_of_voice (#134)", "open": "0.25 vs 25: state the format (#157).", "prop": true}, {"n": "slots_per_loop", "m": "settable", "st": "pr", "d": "Slots per loop bought on each looped screen; plays per hour = slots_per_loop × 3600 / loop length.", "e": "slots_per_loop: 1", "src": "PR #148 · PR #149 · #79", "aka": "slots (draft) · spots_per_loop (#134)", "open": "No OpenDirect equivalent.", "prop": true}, {"n": "sync_groups[]", "m": "seller-set", "st": "pr", "d": "Screens that show the same ad at the same moment, sold as one: sync_group_id, screen_ids[], min_screens_per_play.", "e": "sync_groups:\n  - sync_group_id: \"times-sq-north\"\n    screen_ids: [\"ts-1\", \"ts-2\"]\n    min_screens_per_play: 2", "src": "PR #148 · PR #149 · #92 comment", "aka": "sync_group (premesh)", "open": "No OpenDirect equivalent.", "prop": true}, {"n": "sov_basis", "m": "seller-set", "st": "pr", "d": "Under share-of-voice delivery, what the share is of: loop_time (each screen's loop) or impressions (the screen pool's impressions).", "e": "sov_basis: loop_time", "src": "PR #147 · PR #148 · #93 · #79", "aka": "", "open": "", "prop": true}, {"n": "sov_share", "m": "seller-set", "st": "pr", "d": "The promised share under sov_basis: impressions. Absent under loop_time, where the share is derived.", "e": "sov_share: 0.15", "src": "PR #147 · #93", "aka": "", "open": "", "prop": true}, {"n": "distribution", "m": "settable", "st": "deck", "d": "Pacing across days, hours or regions: fixed or flexible, as OpenDirect distribution.", "e": "distribution: flexible", "src": "Deck issue 04 · OpenDirect 2.1", "aka": "pacing", "open": "PR #148 has no pacing yet.", "prop": true}]}, {"g": "Counting", "f": [{"n": "delivery_counting", "m": "seller-set", "st": "pr", "d": "Required on a digital line: how plays count and, when the line counts impressions, how plays become impressions.", "e": "delivery_counting:\n  play_tolerance_ms: 500", "src": "PR #148 · #92", "aka": "", "open": "", "prop": true}, {"n": "play_tolerance_ms", "m": "seller-set", "st": "pr", "d": "How far short of full length a play may end and still count. A play counts in a window when it starts inside it.", "e": "play_tolerance_ms: 500", "src": "PR #148 · #92", "aka": "", "open": "", "prop": true}, {"n": "partial_play_credit", "m": "seller-set", "st": "pr", "d": "What a sync-group display on too few screens counts: none, or pro_rata.", "e": "partial_play_credit: pro_rata", "src": "PR #148 · #92 comment", "aka": "", "open": "", "prop": true}, {"n": "impression_multiplier", "m": "seller-set", "st": "pr", "d": "What turns a play into impressions. Maps straight into OpenRTB 2.6 imp.qty at handoff.", "e": "impression_multiplier:\n  impression_type: viewable\n  source_type: 1\n  vendor: \"geopath.org\"\n  accreditation: industry_currency\n  settles_on: declared", "src": "PR #148 · #92 · deck issue 05", "aka": "top-level impression_multiplier (#92 draft) · {multiplier, sourcetype, vendor} (#134)", "open": "", "prop": true}, {"n": "impression_type", "m": "seller-set", "st": "pr", "d": "MRC OOH level: gross, viewable (OTS), lts (likelihood to see) or audience. Optional per the 18 Nov session.", "e": "impression_type: viewable", "src": "PR #148 · #82 · session 18 Nov", "aka": "", "open": "#82: contacts may need a new value.", "prop": true}, {"n": "source_type", "m": "seller-set", "st": "pr", "d": "Who supplies the multiplier: vendor (1), publisher (2) or exchange (3), from AdCOM's DOOH Multiplier Source Types.", "e": "source_type: 1", "src": "PR #148 · #92", "aka": "sourcetype (OpenRTB)", "open": "", "prop": true}, {"n": "vendor", "m": "seller-set", "st": "pr", "d": "Domain of whoever supplies the multipliers, such as geopath.org.", "e": "vendor: \"geopath.org\"", "src": "PR #148 · #134", "aka": "", "open": "", "prop": true}, {"n": "accreditation", "m": "seller-set", "st": "pr", "d": "industry_currency (the market's joint industry currency: Geopath, Route) or publisher_reported.", "e": "accreditation: industry_currency", "src": "PR #148 · #148 comments", "aka": "jic (asked)", "open": "", "prop": true}, {"n": "dataset", "m": "seller-set", "st": "pr", "d": "The named data release the multipliers come from; a new release is a new dataset.", "e": "dataset: \"geopath-2026r2\"", "src": "PR #148 · #82 comment", "aka": "", "open": "", "prop": true}, {"n": "demographic", "m": "seller-set", "st": "pr", "d": "The demographic whose value settles, when the dataset gives one multiplier per demographic.", "e": "demographic: \"geopath:a18-49\"", "src": "PR #148 · #148 comment", "aka": "", "open": "", "prop": true}, {"n": "settles_on", "m": "seller-set", "st": "pr", "d": "declared (the value when the play runs) or restated (after any reissue before the count is final).", "e": "settles_on: declared", "src": "PR #148 · #92", "aka": "", "open": "", "prop": true}, {"n": "impressions_per_play", "m": "seller-set", "st": "issue", "d": "A per-screen impressions value carried in the proposal itself.", "e": "impressions_per_play: 214", "src": "#134", "aka": "", "open": "Alternative shape; PR #148 names the source instead of carrying values.", "prop": true}]}, {"g": "Creative and serving", "f": [{"n": "dooh/* formats", "m": "selectable", "st": "comment", "d": "Format ids with resolution, orientation, static vs motion and max duration per screen type.", "e": "formats:\n  available: [\"dooh/1080x1920-static\"]", "src": "#5 · #134 · PR #152", "aka": "", "open": "The registry has no dooh/* entries yet (OQ-4).", "prop": true}, {"n": "serving_mode: scheduled", "m": "seller-set", "st": "pr", "d": "The owner's scheduler pushes plays to the player.", "e": "serving_mode: scheduled", "src": "#96 · PR #150", "aka": "", "open": "", "prop": true}]}]},static:{"title": "medium: static adds", "status": "agreed", "note": "Static is sold by unit and posting cycle. OpenDirect 2.1 covers frame count, share of time 100, lead time, min and max flight and cost per frame; this block adds only what OpenDirect lacks. Partly discussed on 18 Nov; no PR carries it yet.", "refs": [125, 102, 78, 5, "PR 146"], "groups": [{"g": "Unit", "f": [{"n": "ooh.unit", "m": "seller-set", "st": "comment", "d": "The face being sold: unit_id, format (bulletin, poster, transit interior, station), venue_type, illuminated, facing.", "e": "unit:\n  unit_id: \"b-1042\"\n  format: bulletin\n  illuminated: true", "src": "#102 comment · #125 · #49 comment", "aka": "", "open": "Reuse properties.available[] as digital does, or keep it in the ooh object?", "prop": true}, {"n": "shareoftime: 100", "m": "seller-set", "st": "deck", "d": "A paper or vinyl board holds the face for the whole period, as OpenDirect shareoftime 100.", "e": "shareoftime: 100", "src": "Deck issue 06 · OpenDirect 2.1", "aka": "", "open": "", "prop": true}]}, {"g": "Posting cycles", "f": [{"n": "unit_periods", "m": "settable", "st": "deck", "d": "The period bought and billed, usually 4 weeks, and how many.", "e": "unit_periods: { period: P4W, count: 2 }", "src": "Deck issue 06 · #125 · session 18 Nov", "aka": "availability.unit: unit_periods (PR #146)", "open": "Still open after 18 Nov.", "prop": true}, {"n": "posting", "m": "seller-set", "st": "deck", "d": "Posting date and how far either side it may land.", "e": "posting: { date: 2027-03-01,\n           variance: P3D }", "src": "Deck issue 06 · #125", "aka": "posting_schedule (#125, below)", "open": "Still open after 18 Nov.", "prop": true}, {"n": "posting_schedule", "m": "selectable", "st": "comment", "d": "The cycles on offer, each with cycle_id, posting_date, takedown_date, booking_close and materials_close; the buyer picks cycles.", "e": "posting_schedule:\n  available:\n    - { cycle_id: \"2027-C05\",\n        posting_date: \"2027-03-01\",\n        takedown_date: \"2027-03-28\" }", "src": "#125 · #102 comment", "aka": "insertion_schedule (print, #105)", "open": "premesh suggests one generic schedule field for print and static.", "prop": true}, {"n": "minflight / maxflight", "m": "seller-set", "st": "deck", "d": "Shortest and longest flight the unit is sold for, as OpenDirect Product.", "e": "minflight: P4W\nmaxflight: P52W", "src": "Deck issue 06 · OpenDirect 2.1", "aka": "", "open": "", "prop": true}]}, {"g": "Material and install", "f": [{"n": "material", "m": "mixed", "st": "deck", "d": "Printed material: specs (type, print size, bleed), ship_to, and due as an offset before posting, since flights move.", "e": "material:\n  specs: vinyl-14x48\n  ship_to: \"plant-a\"\n  due: -P10D", "src": "Deck issue 06 · #125 · #102 comment · #78", "aka": "materials_close (premesh)", "open": "Still open after 18 Nov.", "prop": true}, {"n": "production", "m": "selectable", "st": "call", "d": "Who prints, installs and pays. Usually the seller, with production cost in the proposal; if the agency ships material, the seller needs a shipping address.", "e": "production:\n  included: [seller_prints_installs]\n  pricing: { seller_prints_installs:\n             { delta_flat: 4200.00 } }", "src": "Session 18 Nov · deck issue 06 · #78", "aka": "", "open": "", "prop": true}, {"n": "leadtime", "m": "seller-set", "st": "deck", "d": "Days the seller needs between material arriving and posting, as OpenDirect Product leadtime.", "e": "leadtime: 14", "src": "Deck issue 06 · OpenDirect 2.1", "aka": "install_lead_time (premesh)", "open": "", "prop": true}, {"n": "removal", "m": "seller-set", "st": "issue", "d": "Who removes the material, when, and at what cost.", "e": "", "src": "#78", "aka": "", "open": "No field names yet.", "prop": true}, {"n": "ooh/* formats", "m": "selectable", "st": "comment", "d": "Format entries that say the asset is printed material (print size, substrate, bleed, plant date), so digital asset checks don't reject artwork.", "e": "", "src": "#5 comment", "aka": "", "open": "", "prop": true}]}, {"g": "Proof and terms", "f": [{"n": "install_record", "m": "seller-set", "st": "deck", "d": "Proof the face went up: a timestamped, geotagged photo or install record. Static evidence in proof_of_performance.", "e": "evidence: [photo, install_record]", "src": "Deck issue 07 · #125 · #102 comment", "aka": "posting_photo · proof_of_posting", "open": "", "prop": true}, {"n": "commitment.basis: unit_periods", "m": "settable", "st": "comment", "d": "Commit to N units for N cycles rather than impressions or spend.", "e": "commitment:\n  basis: unit_periods\n  amount: 24", "src": "#102 comment · #125", "aka": "", "open": "Only availability.unit has unit_periods in PR #146.", "prop": true}, {"n": "notice_reference: install_date", "m": "selectable", "st": "pr", "d": "Cancellation notice counts to the posting or install date, because material and labour are already committed.", "e": "cancellation_policy:\n  available:\n    - notice_reference: install_date", "src": "PR #146 · #98 · #85", "aka": "flight_start (asked) → flight", "open": "", "prop": true}]}]}};
+var LIN_PROFILE={"title": "linear TV profile · channel: linear_tv", "status": "disc", "note": "From the linear sub-group's proposed field list (task force and stand-up, 19 Oct), DataFuelX (13 Oct), Ampersand (17 Sep, 2 Oct), TelevisaUnivision (23 Oct), Active International (20 Nov) and the open threads. The TV sub-group first meets 4 Dec; nothing here is decided.", "refs": [44, 100, 99, 98, "PR 123", "PR 146", "PR 119"], "groups": [{"g": "x", "f": [{"n": "network", "m": "seller-set", "st": "call", "row": "Inventory", "d": "The network the spots air on. AdCOM Content.network carries the same idea for streaming.", "e": "network: \"Example Network East\"", "src": "Task force and stand-up, 19 Oct · DataFuelX 13 Oct · #100", "aka": "", "open": "", "prop": true}, {"n": "station", "m": "seller-set", "st": "call", "row": "Inventory", "d": "The local station or call letters, for local and spot TV.", "e": "station: \"WXYZ-TV\"", "src": "Task force and stand-up, 19 Oct", "aka": "", "open": "", "prop": true}, {"n": "market", "m": "selectable", "st": "call", "row": "Inventory", "d": "The DMA or market each spot runs in. Multi-market buys (such as a 12-DMA buy for a chain) are one option per market.", "e": "market:\n  available: [\"501\", \"803\", \"602\"]\n  included: [\"501\"]", "src": "Task force and stand-up, 19 Oct · Ampersand 17 Sep", "aka": "geo (DMA)", "open": "", "prop": true}, {"n": "selling_title", "m": "selectable", "st": "call", "row": "Inventory", "d": "The rate-card line the seller sells against: a program or a daypart rotation, such as \"Prime M–Su 8–11p\".", "e": "selling_title:\n  available:\n    - { id: prime-rot, name: \"Prime M-Su 8-11p\" }", "src": "DataFuelX 13 Oct", "aka": "", "open": "How selling titles relate to programs (#100).", "prop": true}, {"n": "programs", "m": "selectable", "st": "issue", "row": "Inventory", "d": "Named programs and live events, as AdCOM Content (series, network, channel, live) with a schedule, and what happens when one doesn't air. Covers fixed-position program buys.", "e": "programs:\n  available:\n    - id: game7\n      content: { network: \"EXNET\",\n                 live: 1 }\n      schedule: { scheduledstart:\n                  \"2027-02-07T23:30Z\" }", "src": "#100 · PR #150 · Task force and stand-up, 19 Oct", "aka": "content_detail", "open": "", "prop": true}, {"n": "daypart_class", "m": "selectable", "st": "call", "row": "Inventory", "d": "Industry dayparts: early morning, daytime, early fringe, prime access, prime, late news, late fringe, overnight.", "e": "daypart_class:\n  available: [prime, late_fringe]\n  included: [prime]", "src": "Task force and stand-up, 19 Oct · DataFuelX 13 Oct", "aka": "", "open": "", "prop": true}, {"n": "broadcast_day", "m": "seller-set", "st": "issue", "row": "Targeting", "d": "Linear books by broadcast day, often starting 06:00. Either a broadcast-day option in the daypart envelope or two civil-time windows.", "e": "broadcast_day_start: \"06:00\"", "src": "PR #123 question 6 · #111", "aka": "", "open": "Open question on PR #123.", "prop": true}, {"n": "spot_length", "m": "selectable", "st": "call", "row": "Creative", "d": "Unit length in seconds (:15, :30, :60), with price by length.", "e": "spot_length:\n  available: [15, 30]\n  included: [30]\n  pricing: { \"15\": { delta_pct: -40 } }", "src": "Task force and stand-up, 19 Oct", "aka": "", "open": "", "prop": true}, {"n": "pod_position", "m": "selectable", "st": "call", "row": "Inventory", "d": "Position in the break: first in pod, last in pod, A-position, priced per option.", "e": "pod_position:\n  available: [{ id: first, slotinpod: 1 }]", "src": "Task force and stand-up, 19 Oct · #99", "aka": "break_position (#99)", "open": "", "prop": true}, {"n": "demo", "m": "selectable", "st": "call", "row": "Audience", "d": "The demographic the buy is planned and guaranteed on, such as A25-54 or HH.", "e": "demo:\n  available: [\"A25-54\", \"HH\"]\n  included: [\"A25-54\"]", "src": "Task force and stand-up, 19 Oct · #44 · Active International 20 Nov", "aka": "", "open": "", "prop": true}, {"n": "currency", "m": "selectable", "st": "call", "row": "Audience", "d": "The ratings stream the guarantee trades on: C3, C7, Live+SD, Live+7, or an impressions-based alternative currency.", "e": "currency: C3", "src": "DataFuelX 13 Oct · Active International 20 Nov · #44", "aka": "", "open": "", "prop": true}, {"n": "ratings_source", "m": "selectable", "st": "call", "row": "Audience", "d": "Who measures: Nielsen or an alternative currency provider. Lets buyer and seller agree the currency up front.", "e": "ratings_source:\n  available: [nielsen, alt_currency_a]\n  included: [nielsen]", "src": "Task force and stand-up, 19 Oct · #44", "aka": "measurement_source", "open": "", "prop": true}, {"n": "audience_guarantee", "m": "requestable", "st": "call", "row": "Guarantees", "d": "The guaranteed audience on the chosen demo and currency: impressions or GRPs. Underdelivery is made good with ADUs.", "e": "audience_guarantee:\n  demo: \"A25-54\"\n  currency: C3\n  grps: 120", "src": "Task force and stand-up, 19 Oct · #44", "aka": "committed_metrics (demo basis)", "open": "", "prop": true}, {"n": "adus", "m": "seller-set", "st": "call", "row": "Guarantees", "d": "Audience deficiency units: free spots the seller runs to make good an audience shortfall, with the rules for when and where they run.", "e": "adus:\n  window: P8W\n  same_daypart: true", "src": "Task force and stand-up, 19 Oct · DataFuelX 13 Oct · Active International 20 Nov", "aka": "makegood terms", "open": "", "prop": true}, {"n": "preemption", "m": "seller-set", "st": "pr", "row": "Commercial", "d": "A spot can be preempted (for example by breaking news or a higher-rate buy), with notice and remedy. PR text is shared with OOH.", "e": "preemption:\n  reason: higher_rate\n  remedy: makegood", "src": "PR #146 · #100", "aka": "free-text preemption clause (rejected in #100)", "open": "", "prop": true}, {"n": "upfront cancellation", "m": "selectable", "st": "issue", "row": "Commercial", "d": "TV upfront options cancel a share per quarter, carried as dated_shares[] on a cancellation option.", "e": "cancellation_policy:\n  available:\n    - id: upfront-q-options\n      dated_shares:\n        - { by: \"2027-03-01\", share: 0.5 }", "src": "#98 · TelevisaUnivision 23 Oct", "aka": "", "open": "", "prop": true}, {"n": "linear hold", "m": "seller-set", "st": "call", "row": "Commercial", "d": "Holds work differently in linear: avails are held against a schedule, not a pool. Raised as needing linear-specific treatment.", "e": "", "src": "DataFuelX 13 Oct", "aka": "", "open": "No shape proposed yet.", "prop": true}]}]};
+var LIN_ADDR={"title": "addressable adds · linear_tv addressable", "status": "disc", "note": "Ampersand's proposed fields (CTO submitted a full spec; to be posted on GitHub). Addressable delivers impressions to matched households across linear, VOD and some streaming, so it reads more like CTV. Sources: task force and stand-up 19 Oct, Ampersand 2 Oct, use-case call 9 Nov.", "refs": [44, "PR 119"], "groups": [{"g": "x", "f": [{"n": "matched_households", "m": "derived", "st": "call", "row": "Audience", "d": "How many of the buyer's or seller's target households match addressable footprint.", "e": "matched_households: 4200000", "src": "Task force and stand-up, 19 Oct · Ampersand", "aka": "", "open": "", "prop": true}, {"n": "total_unique_reach", "m": "derived", "st": "call", "row": "Audience", "d": "Unique households the plan reaches.", "e": "total_unique_reach: 3100000", "src": "Task force and stand-up, 19 Oct · Ampersand", "aka": "", "open": "", "prop": true}, {"n": "match_rate", "m": "derived", "st": "call", "row": "Audience", "d": "Share of the supplied audience that matched.", "e": "match_rate: 0.62", "src": "Task force and stand-up, 19 Oct · Ampersand", "aka": "", "open": "", "prop": true}, {"n": "match_data_source", "m": "selectable", "st": "call", "row": "Audience", "d": "Whose identity graph or data the match runs on.", "e": "match_data_source: \"ampersand-graph\"", "src": "Task force and stand-up, 19 Oct · Ampersand", "aka": "", "open": "", "prop": true}, {"n": "test_holdouts", "m": "settable", "st": "call", "row": "Guarantees", "d": "Households held out as a control, for incrementality and attribution.", "e": "test_holdouts: { share: 0.1 }", "src": "Task force and stand-up, 19 Oct · Ampersand", "aka": "", "open": "", "prop": true}, {"n": "network include/exclude", "m": "settable", "st": "call", "row": "Targeting", "d": "Networks the addressable impressions may or may not run on.", "e": "networks:\n  include: [\"EXNET\", \"SPORTS1\"]\n  exclude: [\"KIDS2\"]", "src": "Task force and stand-up, 19 Oct · Ampersand", "aka": "", "open": "", "prop": true}]}]};
+var root=document.getElementById("oproot");
+var H=function(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;};
+var detail, pinned=null, cur="display";
+function refLink(r){var s=String(r);var a=H("a",null,s.indexOf("PR")===0?s.replace(" "," #"):"#"+s);a.href=GH+(s.indexOf("PR")===0?"pull/"+s.replace(/\D/g,""):"issues/"+s);a.target="_blank";a.rel="noopener";return a;}
+
+var anchorEl=null,hideT=null;
+function hideDetail(force){clearTimeout(hideT);if(force){pinned=null;root.querySelectorAll(".chip.sel").forEach(function(x){x.classList.remove("sel");});}if(!pinned){detail.innerHTML="";if(side)side.hidden=true;}}
+function placeDetail(){return;var r=anchorEl.getBoundingClientRect(),w=detail.offsetWidth,h=detail.offsetHeight,vw=window.innerWidth,vh=window.innerHeight;var left=Math.max(12,Math.min(r.left,vw-w-12));var top=r.bottom+8;if(top+h>vh-12&&r.top-h-8>12)top=r.top-h-8;if(top+h>vh-12)top=Math.max(12,vh-h-12);detail.style.left=left+"px";detail.style.top=top+"px";}
+function showDetail(f,isPinned){
+ clearTimeout(hideT);detail.hidden=false;side.hidden=false;
+ detail.innerHTML="";
+ var c=CH[cur];
+ var dn=H("div","dn",f.n);
+ if(isPinned){var xb=H("button","dx","×");xb.type="button";xb.setAttribute("aria-label","Close");xb.addEventListener("click",function(e){e.stopPropagation();hideDetail(true);});dn.appendChild(xb);}
+ detail.appendChild(dn);
+ var dm=H("div","dm",f.m);dm.style.background=M[f.m];detail.appendChild(dm);
+ if(f.prop){detail.appendChild(H("span","tag","proposed · not in draft 1"));if(f.layer){var ly=H("div","src","From: "+f.layer);ly.style.marginTop="0";detail.appendChild(ly);}}
+ if(f.st&&ST[f.st]){var stt=H("div","stt");var sdd=H("i","sd st-"+f.st);stt.appendChild(sdd);stt.appendChild(document.createTextNode(ST[f.st].long));detail.appendChild(stt);}
+ detail.appendChild(H("div","dd",f.d));
+ if(!f.prop&&isPinned&&DEMO[f.n])renderDemo(f);
+ if(!f.prop&&isPinned&&SETD[f.n])renderSettable(f);
+ if(!f.prop&&isPinned&&SELLER[f.n])renderSellerSet(f);
+ var afx=affected();if(!f.prop&&afx[f.n]&&!SELLER[f.n]){var an=H("div","chn aff");an.innerHTML="<b>Because of the seller's choice:</b> ";an.appendChild(document.createTextNode(afx[f.n]));detail.appendChild(an);}
+ var mm=H("div","dd","Marker: "+MEANING[f.m]);mm.style.marginTop="8px";mm.style.color="#5A6B7B";detail.appendChild(mm);
+ var cx=ctx(f),chLabel=cx.label;
+ if(!f.prop && cx.absent[f.n]){var a=H("div","chn ab");a.innerHTML="<b>Absent on "+(PT[pcur]&&chLabel.indexOf("proposal")>=0?"a ":"")+chLabel+".</b> ";a.appendChild(document.createTextNode(cx.absent[f.n]));detail.appendChild(a);}
+ else if(!f.prop && cx.reads[f.n]){var r=H("div","chn");r.innerHTML="<b>On "+(chLabel.indexOf("proposal")>=0?"a ":"")+chLabel+":</b> ";r.appendChild(document.createTextNode(cx.reads[f.n]));detail.appendChild(r);}
+ if(f.n==="__no_switch__"&&!f.prop){var ts=H("div","chn");ts.innerHTML="<b>"+PT[pcur].label+":</b> "+PT[pcur].statusText+". ";ts.appendChild(document.createTextNode(PT[pcur].sum));detail.appendChild(ts);}
+ if(f.n==="channel"&&!f.prop){var cs=H("div","chn");cs.innerHTML="<b>"+c.label+(c.medium?" · "+c.medium:"")+":</b> "+c.statusText+". ";cs.appendChild(document.createTextNode(c.sum));detail.appendChild(cs);}
+ if(f.src){detail.appendChild(H("div","src","Source: "+f.src));}
+ if(f.aka){var ak=H("div","chn");ak.innerHTML="<b>Also proposed as:</b> ";ak.appendChild(document.createTextNode(f.aka));detail.appendChild(ak);}
+ if(f.open){var op=H("div","chn ab");op.innerHTML="<b>Open:</b> ";op.appendChild(document.createTextNode(f.open));detail.appendChild(op);}
+ if(!(!f.prop&&isPinned&&(DEMO[f.n]||SETD[f.n]||SELLER[f.n]))){
+ detail.appendChild(H("div","exl","EXAMPLE"));
+ var lx=!f.prop?liveEx()[f.n]:null;if(lx){detail.appendChild(H("pre","ex",lx));}else if(f.e){detail.appendChild(H("pre","ex",f.e));}else{detail.appendChild(H("div","exnone","No example yet."));}
+ }
+ placeDetail();
+}
+function chip(f){
+ var c=H("span","chip",f.n);c.style.background=M[f.m];c.dataset.m=f.m;c.title=f.m+": "+f.d;
+ if(f.prop)c.classList.add("prop");
+ if(f.st){c.classList.add("hasst");var dd=H("i","sd st-"+f.st);c.insertBefore(dd,c.firstChild);}
+ var ch=ctx(f);
+ if(!f.prop && ch.absent[f.n]){c.classList.add("absent");c.title="Absent on this channel: "+ch.absent[f.n];}
+ else if(!f.prop && ch.reads[f.n]){c.classList.add("reads");}
+ c.tabIndex=0;c.setAttribute("role","button");
+ c.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();c.click();}});
+ c.addEventListener("click",function(e){
+  e.stopPropagation();anchorEl=c;
+  if(pinned===c){ hideDetail(true); return; }
+  root.querySelectorAll(".chip.sel").forEach(function(x){x.classList.remove("sel");});
+  pinned=c; c.classList.add("sel"); showDetail(f,true);
+ });
+ return c;
+}
+var ROWMAP={
+ "medium":"Identity","ooh (extension object)":"Identity","line_type":"Identity",
+ "venue_type":"Inventory","frames":"Inventory","allocation":"Inventory","framecount":"Inventory","location hierarchy":"Inventory","quality / premium class":"Inventory","geo (AdCOM Geo)":"Inventory","fixed":"Inventory",
+ "screens[]":"Inventory","screen_id":"Inventory","time_zone":"Inventory","operating_hours[]":"Inventory","hours exceptions":"Inventory","content_categories":"Inventory",
+ "spot":"Inventory","spotbreaklength":"Inventory","shareoftime":"Inventory","slots_per_loop":"Inventory","sync_groups[]":"Inventory",
+ "ooh.unit":"Inventory","shareoftime: 100":"Inventory",
+ "placement":"Inventory","break_position":"Inventory","programs":"Inventory","properties.apps[]":"Inventory","placement.feed":"Inventory","episodes":"Inventory",
+ "audience_metrics":"Audience","measurement detail":"Audience",
+ "spec (AdCOM Placement)":"Creative","screen creative_policy":"Creative","dooh/* formats":"Creative","material":"Creative","production":"Creative","leadtime":"Creative","removal":"Creative","ooh/* formats":"Creative",
+ "point_radius":"Targeting","geographic distribution":"Targeting",
+ "avails_status":"Commercial","bookingstatus":"Commercial","reserved_expiry":"Commercial","exclusivity separation":"Commercial","preemption":"Commercial","service":"Commercial","bills_on":"Commercial",
+ "sov_basis":"Commercial","sov_share":"Commercial","distribution":"Commercial","unit_periods":"Commercial","posting":"Commercial","posting_schedule":"Commercial","minflight / maxflight":"Commercial","commitment.basis: unit_periods":"Commercial","notice_reference: install_date":"Commercial",
+ "proof_of_performance":"Guarantees","evidence[]":"Guarantees","logged_by":"Guarantees","makegood terms":"Guarantees","install_record":"Guarantees",
+ "delivery_counting":"Guarantees","play_tolerance_ms":"Guarantees","partial_play_credit":"Guarantees","impression_multiplier":"Guarantees","impression_type":"Guarantees","source_type":"Guarantees","vendor":"Guarantees","accreditation":"Guarantees","dataset":"Guarantees","demographic":"Guarantees","settles_on":"Guarantees","impressions_per_play":"Guarantees",
+ "prohibitions":"Eligibility",
+ "serving_mode: scheduled":"Execution","retention":"Execution",
+ "billing cycle":"Settlement"};
+var EXTRA={};
+var pcur="standard",EXTRA_P={};
+var PT={"standard": {"label": "proposal", "statusText": "Every proposal has been issued", "sum": "Issued by the seller to a buyer or a route, from a template in its store or built from a brief. Whether it can be bought at once is set per line item by review.", "absent": {}, "reads": {"description": "The shelf pitch many buyer agents screen; it is carried in the Summary (§2.1).", "negotiation_history[]": "Starts at issue; each ask and answer is appended.", "brief_ref": "OPTIONAL. Present only when this proposal answers a brief (AI-73, #34)."}, "fields": [{"n": "issued_from", "m": "immutable", "st": "pr", "g": "Identity & Lifecycle", "d": "The template in the seller's store this proposal was issued from, if any. Absent when the proposal was built from a brief. Templates themselves are seller-side and outside this spec.", "e": "issued_from: \"tpl-q4-omni\"", "src": "PR #140 · #26 · PR #74", "aka": "proposal_template_id (#26, PR #74)", "open": "Whether buyers see the template id at all; the store says no.", "prop": true, "layer": ""}]}, "custom": {"label": "issued", "statusText": "Issued to a named buyer (PR #139, #140)", "sum": "Issued to one buyer: a copy of a shelf template, or built from the buyer's brief. brief_ref is optional, present only when it answers a brief. Line items that need a person to approve carry review.required true with an SLA; the rest are binding at once.", "absent": {}, "reads": {"brief_ref": "OPTIONAL. Present only when this proposal answers a brief (AI-73, #34).", "description": "Written for this buyer.", "negotiation_history[]": "Starts at issue; each ask and answer is appended."}, "fields": [{"n": "issued_from", "m": "immutable", "st": "pr", "g": "Identity & Lifecycle", "d": "When the seller issues a copy of a shelved template to a buyer or a route, the copy points back at the template it came from. Proposal Store keeps template ids seller-side and issues one copy per buyer.", "e": "issued_from: \"tpl-q1-national-video\"", "src": "PR #140 · #26 · PR #74", "aka": "proposal_template_id (#26, PR #74)", "open": "Whether buyers see the template id at all; the store says no.", "prop": true, "layer": ""}, {"n": "brief", "m": "supplied", "st": "issue", "g": "Identity & Lifecycle", "d": "The buyer's brief itself: free text plus context such as flight, budget and key requirements. #34 asks for it in the AAMP request binding, immutable and versioned. The OOH group wants published best practice rather than a mandatory schema. Proposal Store takes it at POST /op/v1/requests.", "e": "brief:\n  text: \"Reach commuters in two metros, Q1\"\n  flight: { start: 2027-01-04, end: 2027-03-28 }\n  budget: { amount: 250000, currency: USD }", "src": "#34 · OOH session 18 Nov · JCDecaux/VIOOH call 4 Nov · Proposal Store", "aka": "", "open": "Where the brief lives: in OpenProposal or in the AAMP request binding.", "prop": true, "layer": ""}, {"n": "requester", "m": "supplied", "st": "call", "g": "Identity & Lifecycle", "d": "Who sent the brief, always disclosed: no anonymous briefs, so no scraping, and a person can follow up. The client, not just the agency, may be needed to pick the right rate card.", "e": "requester:\n  agency: \"agency.example\"\n  advertiser: \"brand.example\"", "src": "JCDecaux/VIOOH call 4 Nov · #126", "aka": "", "open": "#126 asks for an advertiser field on the commitment as well.", "prop": true, "layer": ""}, {"n": "brief_rejected", "m": "seller-set", "st": "call", "g": "Identity & Lifecycle", "d": "The seller's agent checks the brief before building anything, and can decline it with a reason such as insufficient_detail.", "e": "brief_rejected:\n  reason: insufficient_detail\n  missing: [flight, budget]", "src": "JCDecaux/VIOOH call 4 Nov · OOH session 18 Nov · OOH deck", "aka": "", "open": "", "prop": true, "layer": ""}, {"n": "strategies[]", "m": "seller-set", "st": "issue", "g": "Agent Comprehension (the pitch)", "d": "For an open brief, the seller proposes audience or content strategies, each with its avails, before line items are fixed.", "e": "strategies:\n  - name: \"Sports fans, live events\"\n    avails: 14000000", "src": "#109 · #110", "aka": "", "open": "", "prop": true, "layer": ""}]}};
+function ctx(f){var c=CH[cur];var pf=[].concat.apply([],proposal.groups.map(function(g){return g.f;}));if(pf.indexOf(f)>=0){var t=PT[pcur],rd={};Object.keys(c.reads).forEach(function(k){rd[k]=c.reads[k];});Object.keys(t.reads).forEach(function(k){rd[k]=c.reads[k]&&pf.some(function(x){return x.n===k;})&&c.reads[k]!==t.reads[k]?t.reads[k]+" "+c.reads[k]:t.reads[k];});return {absent:t.absent,reads:rd,label:t.label+" proposal"+(c.reads.brief_ref?", "+c.label+(c.medium?" · "+c.medium:""):"")};}return {absent:c.absent,reads:c.reads,label:c.label+(c.medium?" · "+c.medium:"")};}
+function renderBox(data,extraCls){
+ var b=H("div","box"+(extraCls?" "+extraCls:""));
+ var hd=H("div","boxhdr",data.title);if(data.note)hd.appendChild(H("span",null,data.note));b.appendChild(hd);
+ data.groups.forEach(function(gr){
+  if(data.title==="LINE ITEM"){
+   var row=H("div","row");row.appendChild(H("div","rowlab",gr.g));
+   var ch=H("div","chips");gr.f.forEach(function(f){ch.appendChild(chip(f));});
+   (EXTRA[gr.g]||[]).forEach(function(f){ch.appendChild(chip(f));});
+   row.appendChild(ch);b.appendChild(row);
+  }else{
+   b.appendChild(H("div","grp",gr.g));
+   var ch=H("div","chips");gr.f.forEach(function(f){ch.appendChild(chip(f));});(EXTRA_P[gr.g]||[]).forEach(function(f){ch.appendChild(chip(f));});b.appendChild(ch);
+  }
+ });
+ return b;
+}
+var tpick=H("div","chpick pop");tpick.hidden=true;tpick.id="typemenu";tpick.setAttribute("role","group");tpick.setAttribute("aria-label","Proposal type");
+var tinfo=H("div","pickinfo");tpick.appendChild(tinfo);
+["standard","custom"].forEach(function(k){var b=H("button","cbtn",PT[k].label);b.type="button";b.id="pt-"+k;b.dataset.k=k;b.addEventListener("click",function(e){e.stopPropagation();setType(k);});tpick.appendChild(b);});
+document.addEventListener("click",function(e){if(!tpick.hidden&&!e.target.closest(".chwrap")){tpick.hidden=true;}});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!tpick.hidden){tpick.hidden=true;}});
+function setType(k){pcur=k;tpick.hidden=true;hideDetail(true);renderProposal();}
+function renderProposal(){
+ EXTRA_P={};PT[pcur].fields.forEach(function(f){f.layer=PT[pcur].label+" proposal";(EXTRA_P[f.g]=EXTRA_P[f.g]||[]).push(f);});
+ propHolder.innerHTML="";var pb=renderBox(proposal);propHolder.appendChild(pb);
+ var tf=proposal.groups[0].f[4];var old=[].filter.call(pb.querySelectorAll(".chip"),function(x){return false;})[0];
+ if(!old)return;var tc=old.cloneNode(false);tc.textContent="buyer: "+(pcur==="standard"?"none · shared":"agency-a · issued");tc.classList.remove("reads");tc.classList.add("switch");tc.title="Click to choose the proposal type";tc.tabIndex=0;tc.setAttribute("role","button");tc.setAttribute("aria-haspopup","true");tc.setAttribute("aria-controls","typemenu");tc.setAttribute("aria-expanded","false");
+ var tg=function(e){e.stopPropagation();tpick.hidden=!tpick.hidden;tc.setAttribute("aria-expanded",tpick.hidden?"false":"true");hideDetail(true);if(!tpick.hidden){var on=tpick.querySelector(".cbtn.on");if(on)on.focus();}};
+ tc.addEventListener("click",tg);tc.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();tg(e);}});
+ tinfo.textContent=PT[pcur].statusText+". "+PT[pcur].sum;
+ tpick.querySelectorAll(".cbtn").forEach(function(b){var on=b.dataset.k===pcur;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false");});
+ var w=H("span","chwrap");old.parentNode.replaceChild(w,old);w.appendChild(tc);w.appendChild(tpick);tpick.hidden=true;
+ var mk=leg&&leg.dataset.active;if(mk){root.querySelectorAll('.chip[data-m="'+mk+'"]').forEach(function(x){x.classList.add("hot");});}
+}
+function renderProfile(p){
+ var b=H("div","box prof"+(p.status==="disc"?" disc":""));
+ var hd=H("div","boxhdr",p.title.toUpperCase());
+ hd.appendChild(H("span",null,p.status==="agreed"?"proposed · direction agreed":"proposed · under discussion"));
+ b.appendChild(hd);
+ var n=H("div","profnote",p.note+" ");
+ if(p.refs){var rr=H("span");p.refs.forEach(function(r,i){if(i)rr.appendChild(document.createTextNode(" · "));rr.appendChild(refLink(r));});n.appendChild(rr);}
+ b.appendChild(n);
+ var all=p.groups?[].concat.apply([],p.groups.map(function(g){return g.f;})):p.f;
+ if(all.some(function(f){return f.st;})){
+  var cnt={};all.forEach(function(f){if(f.st)cnt[f.st]=(cnt[f.st]||0)+1;});
+  var sl=H("div","stline");
+  ["decided","pr","deck","call","issue","comment"].forEach(function(k){if(cnt[k]){var x=H("span","sk");var d=H("i","sd st-"+k);x.appendChild(d);x.appendChild(document.createTextNode(cnt[k]+" "+ST[k].short));sl.appendChild(x);}});
+  b.appendChild(sl);
+ }
+ if(p.groups){
+  p.groups.forEach(function(gr){var row=H("div","row");row.appendChild(H("div","rowlab",gr.g));var ch=H("div","chips");gr.f.forEach(function(f){ch.appendChild(chip(f));});row.appendChild(ch);b.appendChild(row);});
+ }else{
+  var ch=H("div","chips");ch.style.marginTop="6px";p.f.forEach(function(f){ch.appendChild(chip(f));});b.appendChild(ch);
+ }
+ return b;
+}
+var ST={decided:{short:"decided 18 Nov",long:"Decided by the OOH sub-group, 18 Nov"},pr:{short:"in PR text",long:"In open PR text"},deck:{short:"deck proposal",long:"Proposed in the sub-group deck; still to decide"},call:{short:"raised on a call",long:"Raised on a member call (Granola notes)"},issue:{short:"in an issue",long:"Proposed in an open issue"},comment:{short:"asked in a comment",long:"Asked for in a GitHub comment"},tf:{short:"for the task force, 30 Nov",long:"Proposed to the task force, 30 Nov"}};
+
+var wrap=H("div","wrap");
+var main=H("div","main");
+var tabModel=H("div","tabpanel");tabModel.id="tab-model";var tabLife=H("div","tabpanel");tabLife.id="tab-lifecycle";tabLife.hidden=true;var tabKey=H("div","tabpanel");tabKey.id="tab-key";tabKey.hidden=true;var tabCat=H("div","tabpanel");tabCat.id="tab-catalog";tabCat.hidden=true;
+var strip=H("div","keystrip");tabModel.appendChild(strip);
+var propHolder=H("div");tabModel.appendChild(propHolder);
+
+
+/* channel switch */
+var chbox=H("div","chbox");
+var chh=H("div","boxhdr","channel is the switch");chh.appendChild(H("span",null,"Click the channel field to change it. The line item keeps the core, drops what cannot apply, and switches on that channel's profile."));chbox.appendChild(chh);
+var pick=H("div","chpick pop");pick.hidden=true;pick.id="chmenu";pick.setAttribute("role","group");pick.setAttribute("aria-label","Channel");
+["display","video","ctv","audio","native","mobile","ooh-digital","ooh-static","linear-trad","linear-addr","print-news","print-mag"].forEach(function(k){
+ var c=CH[k];var b=H("button","cbtn");b.type="button";b.id="ch-"+k;b.dataset.k=k;
+ b.appendChild(document.createTextNode(c.label));
+ if(c.medium){b.appendChild(H("span","md"," · "+c.medium));}
+ b.setAttribute("aria-pressed",k===cur?"true":"false");if(k===cur)b.classList.add("on");
+ b.addEventListener("click",function(){setChannel(k);});
+ pick.appendChild(b);
+});
+document.addEventListener("click",function(e){if(!pick.hidden&&!e.target.closest(".chwrap")){pick.hidden=true;}});
+var pickInfo=H("div","pickinfo");pick.insertBefore(pickInfo,pick.firstChild);
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&pinned){hideDetail(true);}});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!pick.hidden){pick.hidden=true;var s=root.querySelector(".chip.switch");if(s)s.focus();}});
+var layers=H("div","layers");chbox.appendChild(layers);
+var chstat=H("div","chstat");chbox.appendChild(chstat);
+var chsum=H("div","chsum");chbox.appendChild(chsum);
+
+var liHolder=H("div");tabModel.appendChild(liHolder);
+var profHolder=H("div");tabModel.appendChild(profHolder);tabModel.appendChild(strip);
+
+function setChannel(k){
+ cur=k;pinned=null;
+ pick.querySelectorAll(".cbtn").forEach(function(b){var on=b.dataset.k===k;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false");});
+ var c=CH[k];
+ var ooh=c.profiles==="ooh";
+ var profs=ooh?[OOH_SHARED,OOH_MEDIUM[c.medium]]:c.profiles==="linear"?(c.medium==="addressable"?[LIN_PROFILE,LIN_ADDR]:[LIN_PROFILE]):c.profiles;
+ layers.innerHTML="";
+ var L=[["Core · every channel",true],["channel profile",profs.length>0],["medium adds",ooh||c.medium==="addressable"||c.label==="print"]];
+ L.forEach(function(l,i){if(i){layers.appendChild(H("div","ar","→"));}var d=H("div",l[1]?"on":"",l[0]);layers.appendChild(d);});
+ chstat.innerHTML="";
+ var s1=H("span");var pl=H("span","pill "+c.status,c.status==="agreed"?"AGREED DIRECTION":c.status==="disc"?"UNDER DISCUSSION":"NOTHING PROPOSED");s1.appendChild(pl);s1.appendChild(document.createTextNode(c.statusText));chstat.appendChild(s1);
+ var na=Object.keys(c.absent).length,nr=Object.keys(c.reads).length,np=profs.reduce(function(a,p){return a+(p.groups?p.groups.reduce(function(x,g){return x+g.f.length;},0):p.f.length);},0);
+ chstat.appendChild(H("span",null,na+" core fields absent · "+nr+" read differently · "+np+" profile fields"));
+ chsum.textContent=c.sum;
+ EXTRA={};var stc={};
+ profs.forEach(function(p){var fs=p.groups?[].concat.apply([],p.groups.map(function(g){return g.f;})):p.f;
+  fs.forEach(function(f){f.layer=p.title;var r=f.row||ROWMAP[f.n]||"Inventory";(EXTRA[r]=EXTRA[r]||[]).push(f);if(f.st)stc[f.st]=(stc[f.st]||0)+1;});});
+ renderProposal();
+ liHolder.innerHTML="";
+ var exCh=EX.li.channel;EX.li.channel="channel: "+c.label+(c.medium?"\nmedium:  "+c.medium:"");
+ li.groups[0].f[2].e=EX.li.channel;
+ var libox=renderBox(li,"li");liHolder.appendChild(libox);
+ var idRow=libox.querySelector(".row");
+ var oldChip=idRow.querySelectorAll(".chip")[2];var chChip=oldChip.cloneNode(false);
+ chChip.textContent="channel: "+c.label+(c.medium?" · "+c.medium:"");chChip.classList.remove("reads");chChip.classList.add("switch");
+ chChip.title="Click to choose the channel";chChip.tabIndex=0;chChip.setAttribute("role","button");chChip.setAttribute("aria-haspopup","true");chChip.setAttribute("aria-controls","chmenu");chChip.setAttribute("aria-expanded","false");
+ var chF=li.groups[0].f[2];
+ pickInfo.textContent=c.statusText+". "+c.sum;
+ var toggle=function(e){e.stopPropagation();pick.hidden=!pick.hidden;chChip.setAttribute("aria-expanded",pick.hidden?"false":"true");hideDetail(true);if(!pick.hidden){var on=pick.querySelector(".cbtn.on");if(on)on.focus();}};
+ chChip.addEventListener("click",toggle);
+ chChip.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();toggle(e);}});
+ var cw=H("span","chwrap");oldChip.parentNode.replaceChild(cw,oldChip);cw.appendChild(chChip);cw.appendChild(pick);pick.hidden=true;
+ profHolder.innerHTML="";
+ var keys=Object.keys(stc);
+
+
+ hideDetail(true);
+ var mk=leg&&leg.dataset.active;if(mk){root.classList.add("dim");root.querySelectorAll('.chip[data-m="'+mk+'"]').forEach(function(x){x.classList.add("hot");});}
+}
+
+var lc=H("div","lc");
+lc.appendChild(H("div","boxhdr","LIFECYCLE"));
+lc.appendChild(H("div","lcsub","How a standard proposal becomes a commitment. The same on every channel."));
+var steps=[
+ ["01","Seller agent","s","publish()","<b>Writes</b> status: published; selectable and settable bounds; pricing[] with floor; commitment_bounds",0],
+ ["02","Buyer agent","b","fetch()","<b>Reads only</b>; object unchanged. Full representation returned with every catalog_ref resolved",0],
+ ["03","Buyer agent","b","compose() · commit()","<b>Writes, then recomputes</b>: selectable and settable values; commitment {amount, flight, idempotency_key}; then derived_units, agreed_rate and addressable_scale recompute. assent.seller auto-recorded",0],
+ ["04","Buyer agent","b","request(field)","Only when a value falls outside declared bounds",1],
+ ["05","Seller agent","s","accept · decline · counter","<b>Appends</b> negotiation_history[], every ask and every answer; assent.seller on accept",1],
+ ["06","Buyer agent","b","accept · decline · withdraw","Closes the loop",0]];
+var loop=null;
+steps.forEach(function(s){
+ var r=H("div","lcrow");r.appendChild(H("div","lcn",s[0]));
+ r.appendChild(H("div","lcwho "+s[2],s[1]));r.appendChild(H("div","lcact",s[3]));
+ var d=H("div","lcdo");d.innerHTML=s[4];r.appendChild(d);
+ if(s[5]){ if(!loop){loop=H("div","lcloop");loop.appendChild(H("div","lcloophdr","NEGOTIATION LOOP · REPEATS ON A COUNTER"));lc.appendChild(loop);} loop.appendChild(r);}
+ else lc.appendChild(r);
+});
+var end=H("div","lcend");end.innerHTML="<b>status: agreed</b> · assent.buyer and assent.seller both populated · catalog_ref frozen · deal_id minted";
+lc.appendChild(end);
+lc.style.marginTop="0";tabLife.appendChild(lc);
+main.appendChild(tabModel);main.appendChild(tabLife);main.appendChild(tabCat);main.appendChild(tabKey);
+wrap.appendChild(main);
+
+var side=H("div","side");detail=H("div","detail");detail.setAttribute("aria-live","polite");side.appendChild(detail);wrap.appendChild(side);
+detail.addEventListener("mouseenter",function(){clearTimeout(hideT);});
+detail.addEventListener("click",function(e){e.stopPropagation();});
+document.addEventListener("click",function(){if(pinned)hideDetail(true);});
+window.addEventListener("scroll",function(){if(!detail.hidden)placeDetail();},{passive:true});
+window.addEventListener("resize",function(){if(!detail.hidden)placeDetail();});
+var leg=H("div","box legend");var lh=H("div","boxhdr","Mutability markers");leg.appendChild(lh);var lgs=H("div","lgs");leg.appendChild(lgs);
+["immutable","seller-set","derived","selectable","settable","supplied","requestable"].forEach(function(mk){
+ var lg=H("div","lg");var sw=H("span","sw");sw.style.background=M[mk];lg.appendChild(sw);
+ var b=H("b",null,mk);lg.appendChild(b);lg.appendChild(H("span",null,MEANING[mk]));
+ lg.addEventListener("click",function(){
+  var on=leg.dataset.active===mk;
+  leg.dataset.active=on?"":mk;
+  root.querySelectorAll(".chip").forEach(function(x){x.classList.remove("hot");});
+  if(on){root.classList.remove("dim");}
+  else{root.classList.add("dim");root.querySelectorAll('.chip[data-m="'+mk+'"]').forEach(function(x){x.classList.add("hot");});}
+ });
+ lgs.appendChild(lg);
+});
+tabKey.appendChild(leg);
+var kb=H("div","box legend");var kh=H("div","boxhdr","Channel view");kh.appendChild(H("span",null,"What the switch does"));kb.appendChild(kh);
+var keys=H("div","keys");
+[["absent","Absent on this channel. Left out, not sent empty."],["reads","Same field, read differently on this channel."],["prop","Proposed profile field. Not in draft 1."]].forEach(function(k){
+ var r=H("div","k");var c=H("span","chip kc "+k[0],"field");c.style.background="#1F3A5F";c.style.cursor="default";r.appendChild(c);r.appendChild(H("span",null,k[1]));keys.appendChild(r);
+});
+kb.appendChild(keys);
+var sk=H("div","keys");sk.style.marginTop="10px";
+[["decided","Decided by the OOH sub-group, 18 Nov"],["pr","In open PR text"],["deck","Deck proposal or raised on a call; to decide"],["issue","Proposed in an issue or a comment"]].forEach(function(k){var r=H("div","k");var d=H("i","sd st-"+k[0]);d.style.boxShadow="0 0 0 1px rgba(0,0,0,.25)";r.appendChild(d);r.appendChild(H("span",null,k[1]));sk.appendChild(r);});
+kb.appendChild(sk);
+tabKey.appendChild(kb);
+
+(function(){
+ var g1=H("div","ks");g1.appendChild(H("span","ksl","Filter"));
+ ["immutable","seller-set","derived","selectable","settable","supplied","requestable"].forEach(function(mk){
+  var b=H("button","ksb");b.type="button";b.id="kf-"+mk;b.setAttribute("aria-pressed","false");var sw=H("i","sw");sw.style.background=M[mk];b.appendChild(sw);b.appendChild(document.createTextNode(mk));b.title=MEANING[mk];
+  b.addEventListener("click",function(){var on=leg.dataset.active===mk;leg.dataset.active=on?"":mk;strip.querySelectorAll(".ksb").forEach(function(x){x.setAttribute("aria-pressed",x===b&&!on?"true":"false");});
+   root.querySelectorAll(".chip").forEach(function(x){x.classList.remove("hot");});if(on){root.classList.remove("dim");}else{root.classList.add("dim");root.querySelectorAll('.chip[data-m="'+mk+'"]').forEach(function(x){x.classList.add("hot");});}});
+  g1.appendChild(b);});
+ strip.appendChild(g1);
+ var g2=H("div","ks");
+ [["prop","proposed"],["reads","reads differently"],["absent","absent"]].forEach(function(k){var c=H("span","chip kc "+k[0],"field");c.style.background="#1F3A5F";c.style.cursor="default";var w=H("span","ksk");w.appendChild(c);w.appendChild(document.createTextNode(k[1]));g2.appendChild(w);});
+ [["decided","decided"],["pr","in a PR"],["deck","to decide"],["issue","in an issue"]].forEach(function(k){var w=H("span","ksk");var d=H("i","sd st-"+k[0]);d.style.boxShadow="0 0 0 1px rgba(0,0,0,.25)";w.appendChild(d);w.appendChild(document.createTextNode(k[1]));g2.appendChild(w);});
+ strip.appendChild(g2);
+})();
+var title=H("div","brandbar");var bars=H("div","bars");bars.appendChild(H("i","bi"));bars.appendChild(H("i","br"));title.appendChild(bars);
+var tl=H("div");tl.appendChild(H("p","eyebrow","AAMP 3.0 · OpenProposal"));var h1=H("h1",null,"OpenProposal ");h1.appendChild(H("span","acc","object model"));tl.appendChild(h1);title.appendChild(tl);
+var lg=document.createElement("img");lg.src="techlab-logo.png";lg.alt="IAB Tech Lab";lg.width=132;lg.height=19;lg.style.marginTop="26px";title.appendChild(lg);
+var footer=H("div");var bs=H("div","basestrip");["r","g","sp","k"].forEach(function(c){bs.appendChild(H("i",c));});footer.appendChild(bs);var ft=H("div","foot");ft.appendChild(H("span",null,"IAB Tech Lab · OpenProposal 3.0 draft 1, with proposed changes from the working groups"));ft.appendChild(H("span",null,"Model v2.2 · 30 Nov 2026"));footer.appendChild(ft);
+var tabs=H("div","tabs");tabs.setAttribute("role","tablist");
+[["model","Object model",tabModel],["lifecycle","Lifecycle",tabLife],["catalog","Catalog",tabCat]].forEach(function(t,i){var b=H("button","tab",t[1]);b.type="button";b.id="tb-"+t[0];b.setAttribute("role","tab");b.setAttribute("aria-selected",i?"false":"true");b.setAttribute("aria-controls","tab-"+t[0]);
+ b.addEventListener("click",function(){tabs.querySelectorAll(".tab").forEach(function(x){x.setAttribute("aria-selected",x===b?"true":"false");});[tabModel,tabLife,tabCat,tabKey].forEach(function(p){p.hidden=p!==t[2];});hideDetail(true);});tabs.appendChild(b);});
+var sub=H("div","sub","AAMP 3.0, Version 3.0 draft 1, with proposed channel profiles. Hover a field for detail. Model v1.4, November 20, 2026.");
+var stat=H("div","stat");stat.innerHTML="<b>71 fields; the buyer can act on 23</b> · 20 resolve against the seller's published limits · Only 3 require asking the seller (a round trip) · <b>channel</b> picks which profile applies";
+root.appendChild(title);root.appendChild(tabs);root.appendChild(wrap);root.appendChild(footer);
+/* ---------- Selectable demo (v1.5) ---------- */
+var BASE={rate:24.00,currency:"USD",amount:80000};
+var CAT={
+ "examplepub/audiences/smb-decision-makers":{
+  namespace:"examplepub",collection:"audiences",entry:"smb-decision-makers",
+  publisher:"Example Publisher US (seller id reg:examplepub-digital)",
+  where:"The seller's catalog, kept in its Proposal Store. Buyers see the entry resolved in the Full representation; the Summary leaves the reference as written.",
+  versions:[
+   {v:1,at:"2026-05-12",note:"First published. Scale from Q1 data.",value:{id:"ep:smb-decision-makers",name:"SMB decision makers",taxonomy_ref:"iab-audience-1.1:1076",provenance:"first_party",addressable_scale:2600000}},
+   {v:2,at:"2026-07-30",note:"Added the B2B intent signal; scale refreshed.",value:{id:"ep:smb-decision-makers",name:"SMB decision makers",taxonomy_ref:"iab-audience-1.1:1076",provenance:"first_party",addressable_scale:2900000}},
+   {v:3,at:"2026-09-08",note:"Scale refreshed from Q3 data. This is the version the proposal pins.",value:{id:"ep:smb-decision-makers",name:"SMB decision makers",taxonomy_ref:"iab-audience-1.1:1076",provenance:"first_party",addressable_scale:3200000}}]}};
+function O(id,o){o=o||{};o.id=id;return o;}
+var DEMO={
+ "audiences":{max:2,opts:[
+   O("ep:smb-decision-makers",{label:"SMB decision makers",cat:"examplepub/audiences/smb-decision-makers@3",scale:3200000,prov:"first_party",inc:true}),
+   O("ep:hnw-investors",{label:"High-net-worth investors",scale:1100000,prov:"modeled",d:{cpm:4.00}}),
+   O("ep:cfo-finance-leaders",{label:"CFO and finance leaders",scale:480000,prov:"first_party",d:{cpm:6.50}})]},
+ "properties":{max:2,opts:[O("business-daily",{label:"business-daily.example",avail:41200000,inc:true}),O("markets-weekly",{label:"markets-weekly.example",avail:12500000,d:{cpm:2.00}})]},
+ "environments":{opts:[O("web_desktop",{share:0.55,inc:true}),O("web_mobile",{share:0.45,inc:true})]},
+ "activation_route":{max:1,opts:[O("publisher_side",{inc:true}),O("clean_room",{d:{cpm:1.50}})]},
+ "formats":{opts:[O("display/300x250",{inc:true}),O("display/728x90"),O("display/970x250",{d:{cpm:3.00}})]},
+ "production":{max:1,opts:[O("buyer_supplied",{inc:true}),O("seller_built",{d:{flat:12000}})]},
+ "measurement_source":{max:1,opts:[O("IAS",{inc:true}),O("DoubleVerify")]},
+ "reporting":{opts:[O("aggregate",{inc:true}),O("log_level",{d:{flat:2500}})]},
+ "transaction_mechanism":{max:1,opts:[O("PROGRAMMATIC_GUARANTEED",{inc:true}),O("PREFERRED_DEAL")]},
+ "shortfall_remedy":{max:1,opts:[O("makegood",{inc:true}),O("credit")]},
+ "cancellation_policy":{max:1,opts:[O("c30",{label:"30 days' notice",inc:true}),O("c14",{label:"14 days' notice",d:{pct:5}})]},
+ "exclusivity":{opts:[O("category",{label:"Auto category exclusivity",d:{cpm:3.00}})]}
+};
+var SETD={
+ "geo":{kind:"list",opts:[O("US-NY",{share:0.30}),O("US-CA",{share:0.35}),O("US-IL",{share:0.15}),O("US-TX",{share:0.20})]},
+ "device":{kind:"list",opts:[O("desktop",{share:0.50}),O("mobile",{share:0.40}),O("tablet",{share:0.10})]},
+ "daypart":{kind:"list",opts:[O("06:00-10:00",{share:0.40}),O("17:00-22:00",{share:0.60})]},
+ "frequency_cap":{kind:"range",min:1,max:5,step:1,unit:"per device per day",def:5},
+ "commitment":{kind:"range",min:10000,max:500000,step:5000,unit:"USD spend",def:80000,bounds:"commitment_bounds: 10,000 to 500,000 USD"}
+};
+var SET={};Object.keys(SETD).forEach(function(k){var d=SETD[k];SET[k]=d.kind==="list"?d.opts.map(function(o){return o.id;}):d.def;});
+var SET0=JSON.parse(JSON.stringify(SET));
+var SEL={};
+Object.keys(DEMO).forEach(function(k){SEL[k]=DEMO[k].opts.filter(function(o){return o.inc;}).map(function(o){return o.id;});});
+var SEL0=JSON.parse(JSON.stringify(SEL));
+function fmt(n,d){return n.toLocaleString("en-US",{minimumFractionDigits:d||0,maximumFractionDigits:d||0});}
+function shareOf(k,set){var d=SETD[k];return d.opts.filter(function(o){return set[k].indexOf(o.id)>=0;}).reduce(function(a,o){return a+o.share;},0);}
+function compute(sel,set){set=set||SET;
+ var cpm=0,pct=0,flat=0,lines=[];
+ Object.keys(DEMO).forEach(function(k){DEMO[k].opts.forEach(function(o){if(sel[k].indexOf(o.id)<0||o.inc||!o.d)return;
+  if(o.d.cpm){cpm+=o.d.cpm;lines.push(k+" "+o.id+" +"+fmt(o.d.cpm,2)+" CPM");}
+  if(o.d.pct){pct+=o.d.pct;lines.push(k+" "+o.id+" +"+o.d.pct+"%");}
+  if(o.d.flat){flat+=o.d.flat;lines.push(k+" "+o.id+" +"+fmt(o.d.flat,2)+" flat");}});});
+ var rate=BASE.rate+cpm+BASE.rate*pct/100;
+ var scale=DEMO.audiences.opts.filter(function(o){return sel.audiences.indexOf(o.id)>=0;}).reduce(function(a,o){return a+o.scale;},0);
+ var share=DEMO.environments.opts.filter(function(o){return sel.environments.indexOf(o.id)>=0;}).reduce(function(a,o){return a+o.share;},0);
+ var avail=Math.round(DEMO.properties.opts.filter(function(o){return sel.properties.indexOf(o.id)>=0;}).reduce(function(a,o){return a+o.avail;},0)*share*shareOf("geo",set)*shareOf("device",set)*shareOf("daypart",set));
+ var amount=set.commitment;var units=rate>0?Math.max(0,Math.round((amount-flat)/rate*1000)):0;
+ var reach=Math.min(scale,Math.round(units/Math.max(1,set.frequency_cap*0.6)));
+ return {rate:rate,flat:flat,scale:scale,avail:avail,units:units,reach:reach,amount:amount,fits:units<=avail,lines:lines};
+}
+function liveEx(){var r=compute(SEL);return {
+ "pricing[]":"pricing:\n  - cost_method: CPM\n    gross_rate:  24.00\n    agreed_rate: "+fmt(r.rate,2)+"   # derived from your selections"+(r.lines.length?"\n    # "+r.lines.filter(function(l){return l.indexOf("CPM")>0||l.indexOf("%")>0;}).join("\n    # "):"")+"\n    currency:    USD",
+ "addressable_scale":"addressable_scale: "+r.scale+"   # derived: selected audiences",
+ "availability":"availability:\n  type: reservable\n  quantity: "+r.avail+"   # derived: properties x environments\n  as_of: \"2026-09-18\"",
+ "commitment":"commitment:\n  basis: spend\n  amount: "+fmt(r.amount,2).replace(/,/g,"")+"\n  currency: USD\n  derived_units: "+r.units+(r.flat?"   # (amount - "+fmt(r.flat,2)+" flat) / "+fmt(r.rate,2)+" x 1000":"   # amount / "+fmt(r.rate,2)+" x 1000"),
+ "geo":"geo:\n  allowed: [\"US-NY\", \"US-CA\", \"US-IL\", \"US-TX\"]\n  value: "+JSON.stringify(SET.geo)+"   # your setting",
+ "device":"device:\n  allowed: [\"desktop\", \"mobile\", \"tablet\"]\n  value: "+JSON.stringify(SET.device)+"   # your setting",
+ "daypart":"daypart:\n  allowed: [\"06:00-10:00\", \"17:00-22:00\"]\n  value: "+JSON.stringify(SET.daypart)+"   # your setting",
+ "frequency_cap":"frequency_cap:\n  max: { min: 1, max: 5 }\n  value: "+SET.frequency_cap+"   # your setting\n  period: day\n  basis: device"};}
+var LIVEKEYS={"pricing[]":"rate","addressable_scale":"scale","availability":"avail","commitment":"units"};
+function markChanged(){var a=compute(SEL,SET),b=compute(SEL0,SET0);var AF=typeof affected==="function"?affected():{};
+ root.querySelectorAll(".box .chip").forEach(function(c){var n=c.textContent;var k=LIVEKEYS[n];var on=!!k&&a[k]!==b[k];
+  if(DEMO[n]&&JSON.stringify(SEL[n].slice().sort())!==JSON.stringify(SEL0[n].slice().sort()))on=true;
+  if(SETD[n]&&JSON.stringify(SET[n])!==JSON.stringify(SET0[n]))on=true;if(SELLER[n]&&SS[n]!==SS0[n])on=true;c.classList.toggle("chg",on);c.classList.toggle("aff",!on&&!!AF[n]);});}
+function toggleOpt(k,id){var d=DEMO[k],s=SEL[k],i=s.indexOf(id);
+ if(i>=0){s.splice(i,1);}else{if(d.max===1){s.length=0;}else if(d.max&&s.length>=d.max){flash("max_select is "+d.max+": deselect one first.");return;}s.push(id);}
+ markChanged();}
+var flashMsg="";function flash(m){flashMsg=m;}
+function fxBox(){var a=compute(SEL,SET),b=compute(SEL0,SET0);
+ var fx=H("div","fx");fx.appendChild(H("div","fxh","What recomputes"));
+ [["agreed_rate",fmt(b.rate,2),fmt(a.rate,2),a.rate!==b.rate],["addressable_scale",fmt(b.scale),fmt(a.scale),a.scale!==b.scale],["availability",fmt(b.avail),fmt(a.avail),a.avail!==b.avail],["fees (flat)",fmt(b.flat,2),fmt(a.flat,2),a.flat!==b.flat],["derived_units",fmt(b.units),fmt(a.units),a.units!==b.units],["est. reach (illustrative)",fmt(b.reach),fmt(a.reach),a.reach!==b.reach]].forEach(function(x){
+  var row=H("div","fxr"+(x[3]?" ch":""));row.appendChild(H("span","fxn",x[0]));row.appendChild(H("span","fxv",x[3]?x[1]+" → "+x[2]:x[2]));fx.appendChild(row);});
+ if(!a.fits)fx.appendChild(H("div","dwarn","derived_units exceed availability: the seller can't deliver this composition."));
+ return fx;}
+function renderSettable(f){
+ var k=f.n,d=SETD[k],box=H("div","demo set");
+ var hd=H("div","demoh","Try it");var reset=H("button","dreset","Reset");reset.type="button";reset.addEventListener("click",function(e){e.stopPropagation();SET[k]=JSON.parse(JSON.stringify(SET0[k]));markChanged();showDetail(f,true);});hd.appendChild(reset);box.appendChild(hd);
+ var fxHold=H("div");
+ if(d.kind==="list"){
+  box.appendChild(H("div","demos","Set a value inside the seller's allowed[] list. Unset, the whole envelope applies."));
+  d.opts.forEach(function(o){var on=SET[k].indexOf(o.id)>=0;var r=H("div","opt"+(on?" on":""));r.setAttribute("role","checkbox");r.setAttribute("aria-checked",on?"true":"false");r.tabIndex=0;
+   r.appendChild(H("span","obox"));var tx=H("span","otx");tx.appendChild(H("b",null,o.id));tx.appendChild(H("span","ometa",Math.round(o.share*100)+"% of avails"));r.appendChild(tx);r.appendChild(H("span","oprice inc","allowed"));
+   var act=function(e){e.stopPropagation();var s=SET[k],i=s.indexOf(o.id);if(i>=0){if(s.length===1){flash("Keep at least one value; an empty setting means nothing can serve.");}else s.splice(i,1);}else s.push(o.id);markChanged();showDetail(f,true);};
+   r.addEventListener("click",act);r.addEventListener("keydown",function(e){if(e.key===" "||e.key==="Enter"){e.preventDefault();act(e);}});box.appendChild(r);});
+ }else{
+  box.appendChild(H("div","demos",(d.bounds?d.bounds+". ":"Bounds: min "+d.min+", max "+d.max+". ")+"Settable values resolve without asking the seller."));
+  var row=H("div","rng");var inp=document.createElement("input");inp.type="range";inp.min=d.min;inp.max=d.max;inp.step=d.step;inp.value=SET[k];inp.id="rng-"+k;inp.setAttribute("aria-label",k);
+  var out=H("output","rngv",(k==="commitment"?fmt(SET[k]):SET[k])+" "+d.unit);
+  inp.addEventListener("click",function(e){e.stopPropagation();});
+  inp.addEventListener("input",function(){SET[k]=+inp.value;out.textContent=(k==="commitment"?fmt(SET[k]):SET[k])+" "+d.unit;fxHold.innerHTML="";fxHold.appendChild(fxBox());markChanged();});
+  inp.addEventListener("change",function(){var ex=detail.querySelector("pre.ex");var lx=liveEx()[k];if(ex&&lx)ex.textContent=lx;});
+  row.appendChild(inp);row.appendChild(out);box.appendChild(row);
+ }
+ if(flashMsg){box.appendChild(H("div","dwarn",flashMsg));flashMsg="";}
+ fxHold.appendChild(fxBox());box.appendChild(fxHold);
+ box.appendChild(H("div","demos","Changed fields are outlined in the line item. Demo values come from the display example; shares of avails are illustrative."));
+ detail.appendChild(box);}
+function renderDemo(f){
+ var k=f.n,d=DEMO[k],box=H("div","demo");
+ var hd=H("div","demoh","Try it");var reset=H("button","dreset","Reset");reset.type="button";reset.addEventListener("click",function(e){e.stopPropagation();SEL[k]=SEL0[k].slice();markChanged();showDetail(f,true);});hd.appendChild(reset);box.appendChild(hd);
+ box.appendChild(H("div","demos",(d.max===1?"Pick one.":d.max?"Pick up to "+d.max+" (max_select).":"Pick any.")+" Included options are the seller's included[], in the base rate. Your picks are written to selected[] (PR #141)."));
+ d.opts.forEach(function(o){var on=SEL[k].indexOf(o.id)>=0;var r=H("div","opt"+(on?" on":""));r.setAttribute("role",d.max===1?"radio":"checkbox");r.setAttribute("aria-checked",on?"true":"false");r.tabIndex=0;
+  var bx=H("span","obox"+(d.max===1?" rad":""));r.appendChild(bx);
+  var tx=H("span","otx");tx.appendChild(H("b",null,o.label||o.id));if(o.label&&o.label!==o.id)tx.appendChild(H("span","oid",o.id));
+  var meta=[];if(o.prov)meta.push(o.prov);if(o.scale)meta.push(fmt(o.scale)+" reachable");if(o.avail)meta.push(fmt(o.avail)+" avails");if(o.share)meta.push(Math.round(o.share*100)+"% of avails");
+  if(meta.length)tx.appendChild(H("span","ometa",meta.join(" · ")));
+  if(o.cat){var cl=H("button","ocat","catalog_ref: "+o.cat);cl.type="button";cl.title="Open in the Catalog tab";cl.addEventListener("click",function(e){e.stopPropagation();openCatalog(o.cat);});tx.appendChild(cl);}
+  r.appendChild(tx);
+  var pr=H("span","oprice",o.inc?"included":o.d&&o.d.cpm?"+"+fmt(o.d.cpm,2)+" CPM":o.d&&o.d.pct?"+"+o.d.pct+"%":o.d&&o.d.flat?"+"+fmt(o.d.flat,0)+" flat":"no charge");if(o.inc)pr.classList.add("inc");r.appendChild(pr);
+  var act=function(e){e.stopPropagation();toggleOpt(k,o.id);showDetail(f,true);};
+  r.addEventListener("click",act);r.addEventListener("keydown",function(e){if(e.key===" "||e.key==="Enter"){e.preventDefault();act(e);}});
+  box.appendChild(r);});
+ if(flashMsg){box.appendChild(H("div","dwarn",flashMsg));flashMsg="";}
+ box.appendChild(fxBox());
+ box.appendChild(H("div","demos","Changed fields are outlined in the line item. Click one to see its new value. Demo values come from the display example; addressable_scale adds audiences without removing overlap, as Proposal Store does (#91 is open)."));
+ detail.appendChild(box);
+}
+/* Catalog tab */
+
+var catSel="examplepub/audiences/smb-decision-makers@3";
+function renderCatalog(){
+ tabCat.innerHTML="";var parts=catSel.split("@"),key=parts[0],ver=+parts[1],e=CAT[key];
+ var b=H("div","box");b.appendChild(H("div","boxhdr","CATALOG ENTRY"));
+ var ref=H("div","refan");[["namespace",e.namespace,"the seller, from its registry id"],["collection",e.collection,"which catalog"],["entry",e.entry,"the entry's id"],["version","@"+ver,"pinned; never changes once referenced"]].forEach(function(p,i){var s=H("span","rp");s.appendChild(H("code",null,(i&&i<3?"/":"")+p[1]));s.appendChild(H("small",null,p[0]+": "+p[2]));ref.appendChild(s);});
+ b.appendChild(ref);
+ var g=H("div","catg");
+ var l=H("div");l.appendChild(H("div","grp","Published by"));l.appendChild(H("div","dd",e.publisher));l.appendChild(H("div","grp","Where it lives"));l.appendChild(H("div","dd",e.where));
+ l.appendChild(H("div","grp","Versions"));var t=H("table","vt");var hr=H("tr");["Version","Published","Change"].forEach(function(x){hr.appendChild(H("th",null,x));});t.appendChild(hr);
+ e.versions.slice().reverse().forEach(function(v){var tr=H("tr",v.v===ver?"pin":"");tr.appendChild(H("td",null,"@"+v.v+(v.v===ver?" (pinned)":"")));tr.appendChild(H("td",null,v.at));tr.appendChild(H("td",null,v.note));tr.tabIndex=0;tr.addEventListener("click",function(){catSel=key+"@"+v.v;renderCatalog();});t.appendChild(tr);});
+ l.appendChild(t);g.appendChild(l);
+ var r=H("div");r.appendChild(H("div","grp","Resolved value (Full representation)"));var vv=e.versions.filter(function(v){return v.v===ver;})[0].value;
+ r.appendChild(H("pre","ex","catalog_ref: \""+catSel+"\"\n# resolves to:\n"+Object.keys(vv).map(function(k){return k+": "+JSON.stringify(vv[k]);}).join("\n")));
+ r.appendChild(H("div","grp","Rules (spec § 2.2)"));var ul=H("ul","rules");["A field carries an inline value or a catalog_ref, never both.","References are version-pinned; an entry is immutable once referenced, so a change is a new version.","References resolve during discovery; the Summary leaves them as written.","At agreed, every catalog_ref is replaced by its resolved value, so the record stands alone."].forEach(function(x){ul.appendChild(H("li",null,x));});r.appendChild(ul);
+ r.appendChild(H("div","grp","Open"));var ul2=H("ul","rules");["How a catalog option is addressed in included[] and pricing (#9). Proposal Store only lets a buyer pick one that is listed in included[].","An optional content digest so a buyer can check a version (#129).","Whether catalog_ref stays in 3.0 at all (OQ-2, #3); PR #137 would remove it."].forEach(function(x){ul2.appendChild(H("li",null,x));});r.appendChild(ul2);
+ g.appendChild(r);b.appendChild(g);tabCat.appendChild(b);
+}
+function openCatalog(ref){catSel=ref;renderCatalog();var tb=document.getElementById("tb-catalog");if(tb)tb.click();}
+renderCatalog();
+/* ---------- Seller-set choice demo (v1.6) ---------- */
+function V(id,d,aff,ex){return {id:id,d:d,aff:aff||{},ex:ex||""};}
+var SELLER={
+ "creative_delivery":{key:"method",def:"buyer_hosted",vals:[
+  V("buyer_hosted","The buyer serves the creative from its own ad server and sends a tag or URL. The seller runs the tag.",{"assets[]":"url_or_tag is the buyer's tag or URL.","third_party_tags":"Applies: the seller says which wrappers and VAST versions it accepts.","approval":"The seller reviews the tag, including what it calls."},"creative_delivery:\n  method: buyer_hosted\n  protocol: javascript_tag\n  secure_required: true"),
+  V("seller_hosted","The buyer uploads files and the seller hosts and serves them from its own ad server.",{"assets[]":"url_or_tag points at an uploaded file, not a tag.","third_party_tags":"Usually only tracking pixels; no serving tags.","materials_due":"Allow time for the seller to traffic the files.","specs":"File specs (size, weight, mime) matter more."},"creative_delivery:\n  method: seller_hosted\n  protocol: file_upload\n  secure_required: true"),
+  V("api","The buyer delivers creative through the seller's creative API.",{"assets[]":"Submitted by API; approval_status comes back the same way.","approval":"Review status is returned through the API."},"creative_delivery:\n  method: api\n  protocol: rest\n  endpoint: \"https://creative.examplepub.example/v1\""),
+  V("platform_managed","A platform in the middle (an SSP or DSP) handles creative, as it does for programmatic deals.",{"assets[]":"Usually empty in OpenProposal; creative flows through the platform.","third_party_tags":"Set by the platform's rules.","buying_route":"Fits SSP_PLATFORM or DSP routes."},"creative_delivery:\n  method: platform_managed")]},
+ "buying_route":{def:"PUBLISHER_AD_SERVER",vals:[
+  V("DIRECT_PUBLISHER","Bought straight from the publisher, booked in its order system.",{"transaction_mechanism":"Usually DIRECT_IO.","deal_id_issuance":"Often no deal id; the order line is the reference.","external_references[]":"Carries the publisher's order and line ids."}),
+  V("PUBLISHER_AD_SERVER","Booked as a line in the publisher's ad server (for example GAM).",{"transaction_mechanism":"DIRECT_IO or PROGRAMMATIC_GUARANTEED.","external_references[]":"Carries the ad server line id.","serving_platform":"Names the ad server."}),
+  V("SSP_PLATFORM","Packaged as a deal on an SSP; the buyer bids through its DSP.",{"deal_id_issuance":"A deal id is minted at commitment and carried to the SSP (Deals API).","buyer_requirements":"seat_required and dsp_allowed[] matter.","transaction_mechanism":"PROGRAMMATIC_GUARANTEED, PREFERRED_DEAL or PRIVATE_AUCTION."}),
+  V("DSP","Set up directly in the buyer's DSP.",{"buyer_requirements":"The buyer's dsp_seat_id is required.","deal_id_issuance":"Deal id issued for the DSP."}),
+  V("SEARCH_SOCIAL","Sold through a search or social platform's own buying tools.",{"channel":"Which channel this carries is open (#112).","transaction_mechanism":"Usually the platform's auction."})]},
+ "serving_mode":{def:"client_side",vals:[
+  V("client_side","The player or page requests and renders the ad.",{"third_party_tags":"Client-side wrappers and verification tags run as normal."}),
+  V("ssai","The ad is stitched into the stream on the server.",{"third_party_tags":"Client-side wrappers usually not allowed; tracking is server-side beacons.","measurement_source":"The vendor must support server-side measurement."}),
+  V("dai","Dynamic ad insertion: ads replace breaks in a live or linear stream.",{"third_party_tags":"Server-side beacons only.","measurement_source":"Server-side measurement."})]},
+ "visibility":{def:"registry_gated",vals:[
+  V("public","Any buyer agent can see and transact on it.",{"required_credentials[]":"Not needed.","eligible_bidders[]":"Not used."}),
+  V("registry_gated","Only buyers with a verified IAB Tech Lab registry identity can see it.",{"required_credentials[]":"Lists the credentials a buyer must present."}),
+  V("named","Only the buyers the seller names can see it.",{"eligible_bidders[]":"Must list the permitted seats or buyers.","required_credentials[]":"Still checked."})]},
+ "terms_acceptance_required":{def:"true",vals:[
+  V("true","The buyer must accept the seller's legal terms before assent.",{"assent":"Records acceptance of the terms with the buyer's assent."}),
+  V("false","No separate terms acceptance; standard terms apply.",{"assent":"No terms record needed."})]}
+};
+var SS={};Object.keys(SELLER).forEach(function(k){SS[k]=SELLER[k].def;});var SS0=JSON.parse(JSON.stringify(SS));
+function affected(){var m={};Object.keys(SS).forEach(function(k){if(SS[k]===SS0[k])return;var v=SELLER[k].vals.filter(function(x){return x.id===SS[k];})[0];Object.keys(v.aff).forEach(function(a){m[a]=v.aff[a];});});return m;}
+function renderSellerSet(f){
+ var k=f.n,d=SELLER[k],box=H("div","demo sell");
+ var hd=H("div","demoh","Seller's choice");var reset=H("button","dreset","Reset");reset.type="button";reset.addEventListener("click",function(e){e.stopPropagation();SS[k]=SS0[k];markChanged();showDetail(f,true);});hd.appendChild(reset);box.appendChild(hd);
+ box.appendChild(H("div","demos","The seller sets one value; the buyer can't change it. Pick one to see what it means for the buyer."));
+ d.vals.forEach(function(v){var on=SS[k]===v.id;var r=H("div","opt"+(on?" on":""));r.setAttribute("role","radio");r.setAttribute("aria-checked",on?"true":"false");r.tabIndex=0;
+  r.appendChild(H("span","obox rad"));var tx=H("span","otx");tx.appendChild(H("b",null,v.id));tx.appendChild(H("span","ometa",v.d));r.appendChild(tx);
+  var act=function(e){e.stopPropagation();SS[k]=v.id;markChanged();showDetail(f,true);};
+  r.addEventListener("click",act);r.addEventListener("keydown",function(e){if(e.key===" "||e.key==="Enter"){e.preventDefault();act(e);}});box.appendChild(r);});
+ var cur=d.vals.filter(function(x){return x.id===SS[k];})[0];
+ var fx=H("div","fx");fx.appendChild(H("div","fxh","What this means for other fields"));
+ Object.keys(cur.aff).forEach(function(a){var row=H("div","fxr col");row.appendChild(H("span","fxn",a));row.appendChild(H("span","fxt",cur.aff[a]));fx.appendChild(row);});
+ box.appendChild(fx);
+ if(cur.ex)box.appendChild(H("pre","ex",cur.ex));
+ box.appendChild(H("div","demos","Affected fields get a blue outline in the line item while a non-default choice is set."));
+ detail.appendChild(box);}
+/* ---------- Lifecycle simulator v2: worked cases ---------- */
+var SC={
+ standard:{base:24.00,floor:21.00,ask:22.00,counter:23.00,delta:1.50,deltaName:"clean_room activation",amount:80000,cur:"USD",
+  pid:"examplepub-us-q4-2026-omni",lid:"business-daily-display",lids:"business-daily-display, markets-video, news-ctv",flight:"2026-10-06 to 2026-12-21",key:"agency-a-camp1-business-daily-display-8f42c1a9",
+  intro:"The Example Publisher US Q4 package from the spec's own examples: a display line on business-daily.example at 24.00 CPM, with priced audience and activation options. The proposal is a package (sold_as: whole) with a video and a CTV line, plus an add-on takeover."},
+ custom:{base:20.00,floor:18.50,ask:18.00,counter:18.50,amount:40000,amount2:50000,cur:"USD",
+  pid:"eoh-arena-q1-0007",lid:"kiosks-arena-500m",flight:"2027-01-02 to 2027-01-29",key:"agency-a-arena-q1-3c71d0e2",
+  intro:"A DOOH brief worked live by an OOH seller's proposal agent on a member call (29 Oct): basketball fans near an arena, in the evening, on street-level kiosk screens. Names are anonymised; the screen count, impressions, CPM and share of voice are the ones the agent returned."}
+};
+var LS={mode:"standard",path:[]};
+function fm(n,d){return n.toLocaleString("en-US",{minimumFractionDigits:d||0,maximumFractionDigits:d||0});}
+function lsInit(){var c=SC[LS.mode];return {c:c,type:LS.mode,status:"draft",version:1,brief:null,brief_ref:null,rejected:null,history:[],rate:c.base,amount:c.amount,extra:0,commitment:null,assent:null,approval:null,refs:null};}
+function units(d){return Math.round(d.amount/(d.rate+d.extra)*1000);}
+var STEPS={
+ publish:{who:"Seller agent",act:"issue()",t:"Example Publisher issues the package from a template in its store, open to any eligible buyer through its manifest (issued_to: { open: true }). Options, bounds, prices and minimums are declared up front.",
+  run:function(d){d.status="published";d.history.push("{ version: 1, actor: seller, action: proposed }");},
+  msg:function(d){return "# Summary row a screening agent reads\nproposal_id: \"examplepub-us-q4-2026-omni\"\nseller_name: \"Example Publisher US\"\ndescription: \"Cross-channel package spanning display,\n  in-stream video and CTV. Business and\n  financial audience skew.\"\nvalid_from: 2026-10-01  valid_until: 2026-12-31\nissued_to: { open: true }   # anyone eligible\nissued_from: tpl-q4-omni\nsold_as: whole        # one package\nmin_commitment: { basis: spend, amount: 50000 }\nline_items:\n  - line_item_id: business-daily-display\n    channel: display\n    formats.included: [display/300x250]\n    pricing: { cost_method: CPM, gross_rate: 24.00 }\n    min_spend: 10000\n    review: { required: false }   # buy now\n    addressable_scale: 3200000\n    transaction_mechanism: PROGRAMMATIC_GUARANTEED\n  - line_item_id: markets-video\n    channel: video\n  - line_item_id: news-ctv\n    channel: ctv\n  - line_item_id: earnings-week-takeover\n    role: add_on        # only with the package\n    pricing: { cost_method: FLAT, gross_rate: 5000 }";},
+  next:[["Buyer agent finds it","fetch"]]},
+ fetch:{who:"Buyer agent",act:"fetch()",t:"The buyer screened the Summary across many shelves; now it fetches the Full representation, with the catalog audience resolved. Nothing on the proposal changes.",
+  run:function(d){d.refs="smb-decision-makers@3 resolved: 3,200,000 reachable";},
+  msg:function(d){return "# Full representation (excerpt)\naudiences:\n  available:\n    - catalog_ref: \"examplepub/audiences/smb-decision-makers@3\"\n      # resolved: { id: ep:smb-decision-makers,\n      #   provenance: first_party, addressable_scale: 3200000 }\n    - { id: ep:hnw-investors, provenance: modeled }\n    - { id: ep:cfo-finance-leaders, provenance: first_party }\n  included: [ep:smb-decision-makers]\n  pricing: { ep:hnw-investors: { delta_cpm: 4.00 },\n             ep:cfo-finance-leaders: { delta_cpm: 6.50 } }\nactivation_route:\n  available: [publisher_side, clean_room]\n  included: [publisher_side]\n  pricing: { clean_room: { delta_cpm: 1.50 } }\npricing: [{ cost_method: CPM, gross_rate: 24.00, min_rate: 21.00 }]\ncommitment_bounds: { min_budget: 10000, max_budget: 500000 }";},
+  next:[["Compose a buy","compose"]]},
+ brief:{who:"Buyer agent",act:"send brief",t:"The agency's agent sends a brief to the OOH seller's Proposal Store. The sender is always disclosed. This first version has no budget.",
+  run:function(d){d.brief="agency-a/briefs/arena-fans@1";},
+  msg:function(d){return "brief:\n  id: \"agency-a/briefs/arena-fans@1\"\n  requester:\n    agency: \"agency-a.example\"\n    advertiser: \"consumer-electronics-brand.example\"\n  text: >\n    Reach basketball fans within 500 m of the\n    arena on game nights, 5 to 8 pm daily.\n  geo: { point_radius: { place: \"the arena\", m: 500 } }\n  flight: { start: 2027-01-02, end: 2027-01-29 }\n  daypart: \"17:00-20:00\"\n  budget: null";},
+  next:[["Seller's agent checks it","reject"]]},
+ reject:{who:"Seller agent",act:"brief_rejected",t:"The seller's agent qualifies every brief before building a plan, as OOH sellers described on member calls. Without a budget it can't size screens or share of voice, so it sends the brief back.",
+  run:function(d){d.rejected="insufficient_detail";},
+  msg:function(d){return "brief_rejected:\n  brief: \"agency-a/briefs/arena-fans@1\"\n  reason: insufficient_detail\n  missing: [budget]\n  note: \"Share a budget or range and we will size\n    screens and share of voice to it.\"";},
+  next:[["Buyer resends with a budget","resend"]]},
+ resend:{who:"Buyer agent",act:"send brief",t:"The buyer sends version 2 of the brief with a $40,000 budget.",
+  run:function(d){d.brief="agency-a/briefs/arena-fans@2";d.rejected=null;},
+  msg:function(d){return "brief:\n  id: \"agency-a/briefs/arena-fans@2\"\n  # everything as @1, plus:\n  budget: { amount: 40000, currency: USD }";},
+  next:[["Seller's agent drafts a proposal","draft"]]},
+ draft:{who:"Seller agent",act:"issue()",t:"The proposal agent applies the brief to the catalog and rate card and returns a custom proposal to this buyer only: 60 kiosk screens within 500 m, about 2,000,000 impressions at 20.00 CPM, 15.4% share of voice.",
+  run:function(d){d.status="published";d.brief_ref=d.brief;d.history.push("{ version: 1, actor: seller, action: proposed }");},
+  msg:function(d){return "proposal:\n  proposal_id: \"eoh-arena-q1-0007\"\n  issued_to: { buyer: \"agency-a.example\" }\n  brief_ref: \"agency-a/briefs/arena-fans@2\"\n  description: >\n    Street-level kiosk screens within 500 m of the\n    arena, 5 to 8 pm, portrait 1080x1920.\nline_items:\n  - line_item_id: kiosks-arena-500m\n    channel: ooh        # medium: digital\n    properties:\n      available:\n        - venue_type: { taxonomy: 5, ids: [street.kiosk] }\n          allocation: seller_allocated\n          framecount: 60\n    targeting: { point_radius: { m: 500 } }\n    daypart: { allowed: [\"17:00-20:00\"] }\n    pricing: [{ cost_method: CPM, gross_rate: 20.00,\n                min_rate: 18.50 }]\n    commitment_bounds: { min_budget: 25000,\n                         max_budget: 75000 }\n    review: { required: true, sla: P2D }\n    availability: { quantity: 2000000, unit: impressions }\n    sov_basis: impressions   # 15.4% at 40,000";},
+  next:[["Compose a buy","compose"]]},
+ compose:{who:"Buyer agent",act:"compose()",run:function(d){if(d.type==="standard"){d.extra=d.c.delta;}else{d.amount=d.c.amount2;}},
+  tt:function(d){return d.type==="standard"?"The buyer picks clean_room activation (+1.50 CPM) inside the declared options. agreed_rate moves from 24.00 to 25.50 and derived_units recompute. No round trip.":"The buyer raises spend from $40,000 to $50,000, inside the seller's commitment bounds. Delivery recomputes to about 2,500,000 impressions and 19.3% share of voice. No round trip.";},
+  msg:function(d){return d.type==="standard"?"# the buyer's selection\nactivation_route: clean_room      # +1.50 CPM\n# recomputed\npricing: { gross_rate: 24.00, agreed_rate: 25.50 }\ncommitment.derived_units: "+fm(units(d))+"   # 80,000 / 25.50 x 1000":"# the buyer's setting\ncommitment: { amount: 50000 }   # bounds 25,000-75,000\n# recomputed by the seller's agent\nimpressions: 2500000\nshare_of_voice: 19.3%";},
+  next:[["Commit inside the bounds","commit"],["Ask for a lower rate","request"]]},
+ request:{who:"Buyer agent",act:"request(pricing.gross_rate)",run:function(d){d.status="under_review";d.history.push("{ version: "+d.version+", actor: buyer, action: countered, fields_changed: [pricing.gross_rate] }");},
+  tt:function(d){return "The buyer asks for "+fm(d.c.ask,2)+", below the posted "+fm(d.c.base,2)+". A rate outside the posted terms needs the seller's answer, so the proposal goes under review.";},
+  msg:function(d){return "request:\n  proposal_id: \""+d.c.pid+"\"\n  version: "+d.version+"\n  line_item_id: "+d.c.lid+"\n  field: pricing.gross_rate\n  requested: "+fm(d.c.ask,2)+"\n  note: \"Committing today if we can land at "+fm(d.c.ask,2)+".\"";},
+  next:[["Seller accepts","accept"],["Seller counters at the floor","counter"],["Seller declines","decline"]]},
+ accept:{who:"Seller agent",act:"accept",run:function(d){d.version++;d.rate=d.c.ask;d.status="published";d.history.push("{ version: "+d.version+", actor: seller, action: accepted }");},
+  tt:function(d){return "The seller accepts "+fm(d.c.ask,2)+". A new version carries the rate."+(d.c.ask<d.c.floor?" It's below the posted floor, so this is a human decision, not a rule.":"");},
+  msg:function(d){return "answer: accepted\nproposal_id: \""+d.c.pid+"\"\nversion: "+d.version+"\npricing: [{ gross_rate: "+fm(d.c.ask,2)+" }]";},next:[["Commit","commit"]]},
+ counter:{who:"Seller agent",act:"counter",run:function(d){d.version++;d.rate=d.c.counter;d.status="published";d.history.push("{ version: "+d.version+", actor: seller, action: countered, fields_changed: [pricing.gross_rate] }");},
+  tt:function(d){return "The seller counters at "+fm(d.c.counter,2)+", its floor. A new version is published.";},
+  msg:function(d){return "answer: countered\nproposal_id: \""+d.c.pid+"\"\nversion: "+d.version+"\npricing: [{ gross_rate: "+fm(d.c.counter,2)+" }]\nprice_valid_until: \"in 48 hours\"";},
+  next:[["Buyer commits at "+"the counter","commit"],["Buyer walks away","withdraw"]]},
+ decline:{who:"Seller agent",act:"decline",run:function(d){d.status="published";d.history.push("{ version: "+d.version+", actor: seller, action: declined }");},
+  tt:function(d){return "The seller declines. The posted "+fm(d.c.base,2)+" stands.";},
+  msg:function(d){return "answer: declined\nreason: \"Rate card holds for this flight.\"";},next:[["Commit at the posted rate","commit"],["Buyer walks away","withdraw"]]},
+ withdraw:{who:"Buyer agent",act:"withdraw",run:function(d){d.history.push("{ version: "+d.version+", actor: buyer, action: withdrawn }");},
+  tt:function(d){return "The buyer walks away. The history keeps every ask and answer.";},msg:function(d){return "action: withdrawn\nproposal_id: \""+d.c.pid+"\"";},next:[],end:"No deal."},
+ commit:{who:"Buyer agent",act:"commit()",run:function(d){d.commitment="{ basis: spend, amount: "+fm(d.amount,2).replace(/,/g,"")+", currency: USD, flight: "+d.c.flight+", derived_units: "+units(d)+", idempotency_key: \""+d.c.key+"\" }";d.history.push("{ version: "+d.version+", actor: buyer, action: accepted }");
+   if(d.type==="custom"){d.status="under_review";d.approval="pending: sales ops";}else{d.status="agreed";d.assent="{ version: "+d.version+", buyer: agency-a, seller: examplepub }";d.refs="frozen: resolved value stored in the record";}},
+  tt:function(d){return d.type==="standard"?"The buyer commits: spend, flight and an idempotency key, pinned to version "+d.version+". Every value is inside the published bounds and review.required is false, so the commit is binding: the seller's assent is recorded automatically and the status is agreed. No seller agent decides anything. Agency A is recorded as the buyer in the commit and the assent.":"The buyer commits. This line item has review.required true with a 2-day SLA, so the commit is under review until sales ops answers. If nobody answers within 2 days, it lapses and neither side is bound.";},
+  msg:function(d){return "commit:\n  proposal_id: \""+d.c.pid+"\"\n  version: "+d.version+"\n  line_item_ids: ["+(d.c.lids||d.c.lid)+"]\n  commitment:\n    basis: spend\n    amount: "+fm(d.amount,2).replace(/,/g,"")+"\n    currency: USD\n    flight_start: "+d.c.flight.split(" to ")[0]+"\n    flight_end: "+d.c.flight.split(" to ")[1]+"\n    idempotency_key: \""+d.c.key+"\"";},
+  next:[]},
+ approve:{who:"Seller (person)",act:"approve",run:function(d){d.approval="approved by sales ops";d.status="agreed";d.assent="{ version: "+d.version+", buyer: agency-a, seller: eoh-media }";},
+  tt:function(d){return "Sales ops reviews and approves. The seller's assent is recorded and the proposal is agreed.";},
+  msg:function(d){return "approval:\n  decision: approved\n  by: \"sales-ops@eoh-media.example\"\n  at: \"2026-12-18T15:02:00Z\"";},next:[["Hand off to execution","handoff"]]},
+ handoff:{who:"Seller agent",act:"handoff",run:function(d){d.handoff=d.type==="standard"?"[{ role: deal_id, id: \"ep-pg-20261006-0042\" }, { system: gam, role: line_item, id: \"line-9921\" }]":"[{ system: opendirect, role: order, id: \"ORD-77310\" }, { system: opendirect, role: line, id: \"LN-77310-1\" }]";},
+  tt:function(d){return d.type==="standard"?"The agreed line becomes a programmatic guaranteed deal in the publisher's ad server, with a deal id for the buyer's DSP.":"The seller's OpenDirect OMS creates the order and line, takes the creative upload and reserves the screens, as in the live demo.";},
+  msg:function(d){return d.type==="standard"?"external_references:\n  - { role: deal_id, id: \"ep-pg-20261006-0042\" }\n  - { system: gam, role: line_item, id: \"line-9921\" }\ndeal_id_issuance: issued_at_commitment":"# OpenDirect 2.x calls made by the seller's OMS\nPOST /orders            -> ORD-77310\nPOST /orders/ORD-77310/lines  -> LN-77310-1\nPOST /creatives         # 1080x1920 portrait\nPATCH /lines/LN-77310-1 { bookingstatus: Reserved }";},
+  next:[],end:"Agreed and handed off."}
+};
+STEPS.lapse={who:"Seller",act:"sla passes",run:function(d){d.status="expired";d.approval="lapsed: no answer within P2D";d.history.push("{ version: "+d.version+", actor: system, action: expired }");},
+ tt:function(d){return "Two days pass with no answer from sales ops. The commit lapses: the buyer is free, and the seller never sold anything by staying silent.";},
+ msg:function(d){return 'commit_result:\n  status: expired\n  reason: review_sla_passed\n  sla: P2D\n# neither party is bound';},
+ next:[],end:"Lapsed. Neither side is bound."};
+STEPS.partial={who:"Buyer agent",act:"commit() · display only",run:function(d){},
+ tt:function(d){return "The buyer tries to commit only the display line. The proposal is sold_as: whole, so the seller's agent rejects it: a package is bought whole or not at all. Nothing on the proposal changes.";},
+ msg:function(d){return 'commit:\n  proposal_id: "'+d.c.pid+'"\n  version: '+d.version+'\n  line_item_ids: [business-daily-display]\n\n# the seller answers\nerrors:\n  - code: not_committable\n    pointer: /line_item_ids\n    detail: "sold_as: whole. Commit every core line item:\n      business-daily-display, markets-video, news-ctv"';},
+ next:[["Commit the whole package","commit"]]};
+STEPS.compose.nextFor=function(d){return d.type==="standard"?[["Commit the whole package","commit"],["Commit only the display line","partial"],["Ask for a lower rate","request"]]:STEPS.compose.next;};
+STEPS.commit.nextFor=function(d){return d.type==="custom"?[["Sales ops reviews it","approve"],["Nobody answers within the SLA","lapse"]]:[["Hand off to execution","handoff"]];};
+function lsState(){var d=lsInit();LS.path.forEach(function(k){STEPS[k].run(d);});return d;}
+function lsYaml(d){var L=["proposal:","  proposal_id: \""+d.c.pid+"\"","  issued_to: "+(d.type==="standard"?"{ open: true }   # anyone eligible, via the manifest":"{ buyer: agency-a }"),"  issued_from: "+(d.type==="standard"?"tpl-q4-omni   # a template in the store":"null   # built from the brief"),"  sold_as: whole","  status: "+d.status,"  version: "+d.version];
+ if(d.type==="custom"){L.push("  brief_ref: "+(d.brief_ref?"\""+d.brief_ref+"\"":"null"));if(d.rejected)L.push("  # brief came back: "+d.rejected);}
+ L.push("  assent: "+(d.assent||"null"));if(d.approval)L.push("  approval: "+d.approval);
+ L.push("  negotiation_history:");if(!d.history.length)L.push("    []");d.history.forEach(function(h){L.push("    - "+h);});
+ L.push("line_item: "+d.c.lid);L.push("  review: "+(d.type==="standard"?"{ required: false }   # buy now":"{ required: true, sla: P2D }"));L.push("  pricing: { gross_rate: "+fm(d.c.base,2)+", min_rate: "+fm(d.c.floor,2)+", agreed_rate: "+fm(d.rate+d.extra,2)+" }");
+ if(d.refs)L.push("  audiences: "+d.refs);
+ L.push("  commitment: "+(d.commitment||"null"));if(d.handoff)L.push("  external_references: "+d.handoff);return L.join("\n");}
+function renderLife(){
+ tabLife.innerHTML="";var wrapL=H("div","life");var c=SC[LS.mode];
+ var hd=H("div","lifehd");hd.appendChild(H("div","eyebrow","Lifecycle · worked example"));hd.appendChild(H("h2","lifet",LS.mode==="standard"?"Buy now: a proposal bought at its published terms":"From a brief: built, reviewed, booked"));
+ var sw=H("div","seg");[["standard","Buy now"],["custom","From a brief"]].forEach(function(m){var b=H("button","segb"+(LS.mode===m[0]?" on":""),m[1]);b.type="button";b.id="ls-"+m[0];b.setAttribute("aria-pressed",LS.mode===m[0]?"true":"false");b.addEventListener("click",function(){LS.mode=m[0];LS.path=[m[0]==="standard"?"publish":"brief"];renderLife();});sw.appendChild(b);});
+ hd.appendChild(sw);hd.appendChild(H("p","lifesub",c.intro));wrapL.appendChild(hd);
+ var g=H("div","lifeg");var left=H("div","steps");var d=lsInit();
+ LS.path.forEach(function(k,i){var s=STEPS[k];s.run(d);var cur=i===LS.path.length-1;var card=H("div","stp"+(cur?" cur":""));
+  card.appendChild(H("span","stn",String(i+1).padStart(2,"0")));var tx=H("div","stx");
+  var top=H("div","stw");top.appendChild(H("span","who"+(s.who.indexOf("Seller")===0?" s":" b"),s.who));top.appendChild(H("code","sta",s.act));tx.appendChild(top);
+  tx.appendChild(H("div","std",s.tt?s.tt(d):s.t));
+  var det=document.createElement("details");det.className="msg";if(cur)det.open=true;var sm=document.createElement("summary");sm.textContent=s.who.indexOf("Seller")===0?"What the seller sends":"What the buyer sends";det.appendChild(sm);det.appendChild(H("pre","ex",s.msg(d)));tx.appendChild(det);
+  if(cur){var nx=s.nextFor?s.nextFor(d):s.next;if(nx.length){var bs=H("div","stbs");nx.forEach(function(n){var b=H("button","stb",n[0]);b.type="button";b.addEventListener("click",function(){LS.path.push(n[1]);renderLife();});bs.appendChild(b);});tx.appendChild(bs);}
+   else tx.appendChild(H("div","stend",s.end||""));
+   var ctl=H("div","stctl");if(LS.path.length>1){var bk=H("button","stlink","Back");bk.type="button";bk.addEventListener("click",function(){LS.path.pop();renderLife();});ctl.appendChild(bk);}
+   var rs=H("button","stlink","Start again");rs.type="button";rs.addEventListener("click",function(){LS.path=[LS.path[0]];renderLife();});ctl.appendChild(rs);tx.appendChild(ctl);}
+  card.appendChild(tx);left.appendChild(card);});
+ g.appendChild(left);
+ var right=H("div","lstate");right.appendChild(H("div","eyebrow","The record now"));right.appendChild(H("pre","ex",lsYaml(d)));
+ right.appendChild(H("p","lifesub",LS.mode==="standard"?"Values come from the spec's examples folder (proposal.yaml, line-item-display.yaml). The counter path is illustrative.":"Brief, screen count, impressions, CPM and share of voice come from the live demo on the 29 Oct call, anonymised. The floor, the counter and the ids are illustrative."));
+ g.appendChild(right);wrapL.appendChild(g);tabLife.appendChild(wrapL);
+}
+LS.path=["publish"];renderLife();
+
+
+var _sc=setChannel;setChannel=function(k){_sc(k);markChanged();};
+var _rp=renderProposal;renderProposal=function(){_rp();markChanged();};
+
+setChannel(cur);
+})();
+</script>
+
+</body></html>
