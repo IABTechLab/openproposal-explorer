@@ -280,7 +280,7 @@ var proposal={title:"PROPOSAL",note:"",groups:[
   F("status","derived","draft, published, under_review, agreed, withdrawn, or expired."),
   F("assent","derived","Assent means agreement. This field records that both the buyer and the seller said yes to one frozen version of the proposal: who agreed on each side and when. It is what turns an offer into a binding deal, like both signatures on a contract. Signed under scheme WS1 (named but not defined in the spec)."),
   F("valid_from / valid_until","seller-set","ISO-8601 window the offer holds. The offer window, not the campaign flight."),
-  F("brief_ref","supplied","Reference to the buyer's brief. Required when type is custom."),
+  F("brief_ref","supplied","OPTIONAL reference to the buyer's brief, present only when the proposal answers one (AI-73, #34). The brief itself is not embedded. Draft 1 required it when type was custom; type was removed on 30 Nov."),
   {n:"sold_as",m:"seller-set",st:"tf",prop:true,d:"Whether the proposal is a package. whole (default): the proposal is sold as one unit. A commit must include every core line item, and holds, cancellation and sell-out apply to all of them together. separately: each line item can be committed on its own, as on a rate-card shelf. Replaces linked_execution and removes requires: line items never point at each other.",src:"Proposed to the task force, 30 Nov. Alternative to PR #154 (packages[]) and PR #70 (requires, bonus lines).",aka:"packages[] (PR #154) · linked_execution: all (draft 1)",open:"Bundle variants (tiers, or alternative answers to one brief) become sibling proposals linked by brief_ref or issued_from. Mixed selling (some lines only together, one also sold alone) splits into two proposals."},
   {n:"min_commitment",m:"seller-set",st:"tf",prop:true,d:"Optional minimum spend or units across the whole proposal. Add-on line items unlock once it is met.",src:"Proposed to the task force, 30 Nov. From PR #154 (min_commitments[]).",aka:"min_commitments[] (PR #154)",open:""},
   F("negotiation_history[]","derived","Ordered, append-only record of version, actor, action, fields changed, and timestamp. Entries cannot be edited or removed.")]},
@@ -323,10 +323,11 @@ var li={title:"LINE ITEM",note:"",groups:[
  {g:"Commercial",f:[
   F("pricing[]","mixed","cost_method, gross_rate and seller_rate (seller-set), agreed_rate (derived), price_valid_until, currency, min_rate. min_rate is draft 1's floor, renamed so it is not confused with the auction floor (PR #141, #133, #16). Open: whether min_rate is readable by anyone on a public line item, as PR #141 proposes."),
   F("commitment_bounds","seller-set","The envelope to commit within: min/max impressions, min/max budget."),
-  F("commitment","settable","The buyer's actual commitment: basis, amount, currency, flight_start/end, idempotency_key. Frozen when agreed."),
+  F("commitment","settable","The buyer's actual commitment: basis, amount, currency, flight_start/end, idempotency_key, and the proposal_id and version it commits to, so a commit against a stale version can be refused (PR #73, approved by the task force 26 Oct). Frozen when agreed."),
   {n:"hold_terms",m:"seller-set",st:"pr",d:"What hold the seller offers: { available, duration }. Absent means no hold is offered. Renamed from draft 1's hold_status, which mixed the offer and the live hold in one object (PR #143).",src:"PR #143 · #66"},
   {n:"hold",m:"derived",st:"pr",d:"The buyer's live hold, absent until the buyer asks: status (requested, held, declined, expired, released, converted), version, valid_until. Split out of draft 1's hold_status (PR #143).",src:"PR #143 · #66 · #156"},
   F("min_spend","seller-set","Minimum spend for this line item."),
+  F("creative_policy","seller-set","Content and category restrictions on creative. In draft 1 under Commercial terms; PR #152 (open) would move it to Creative requirements."),
   F("cancellation_policy","selectable","available[] of cancellation rights with pricing per option."),
   F("exclusivity","selectable","available[] of exclusivity terms with pricing."),
   F("availability","derived","{unit, basis, as_of, granularity, type: forecast/reservable, quantity}. Recomputed against the selection."),
@@ -696,10 +697,163 @@ tabKey.appendChild(kb);
 var title=H("div","brandbar");var bars=H("div","bars");bars.appendChild(H("i","bi"));bars.appendChild(H("i","br"));title.appendChild(bars);
 var tl=H("div");tl.appendChild(H("p","eyebrow","AAMP 3.0 · OpenProposal"));var h1=H("h1",null,"OpenProposal ");h1.appendChild(H("span","acc","object model"));tl.appendChild(h1);title.appendChild(tl);
 var lg=document.createElement("img");lg.src="techlab-logo.png";lg.alt="IAB Tech Lab";lg.width=132;lg.height=19;lg.style.marginTop="26px";title.appendChild(lg);
-var footer=H("div");var bs=H("div","basestrip");["r","g","sp","k"].forEach(function(c){bs.appendChild(H("i",c));});footer.appendChild(bs);var ft=H("div","foot");ft.appendChild(H("span",null,"IAB Tech Lab · OpenProposal 3.0 draft 1, with proposed changes from the working groups"));ft.appendChild(H("span",null,"Model v2.2 · 30 Nov 2026"));footer.appendChild(ft);
+var footer=H("div");var bs=H("div","basestrip");["r","g","sp","k"].forEach(function(c){bs.appendChild(H("i",c));});footer.appendChild(bs);var ft=H("div","foot");ft.appendChild(H("span",null,"IAB Tech Lab · OpenProposal 3.0 draft 1, with proposed changes from the working groups"));ft.appendChild(H("span",null,"Model v2.3 · 2 Dec 2026"));footer.appendChild(ft);
+/* ---------- History (v2.3) ----------
+   The Object model tab is always the current working model. This tab records how it got there:
+   draft 1 on main, what has changed since, and where and when each change was settled. */
+var tabHist=H("div","tabpanel");tabHist.id="tab-history";tabHist.hidden=true;main.appendChild(tabHist);
+(function(){var css=document.createElement("style");css.textContent=
+"#oproot .hint2{font-size:13px;color:#5E5A5B;line-height:1.5;margin:4px 0 0;max-width:72ch}"+
+"#oproot .hs{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.3px;padding:2px 8px;border-radius:10px;color:#fff;white-space:nowrap}"+
+"#oproot .hs.decided{background:#2F7D1F}#oproot .hs.approved{background:#0E7C86}#oproot .hs.proposed{background:#B9770E}#oproot .hs.open{background:#3A6EA5}#oproot .hs.held{background:#6E6A6B}#oproot .hs.info{background:#231F20}"+
+"#oproot .hkey{display:flex;flex-wrap:wrap;gap:8px 16px;margin:10px 0 2px;font-size:12px;color:#5E5A5B}#oproot .hkey span.k{display:inline-flex;align-items:center;gap:6px}"+
+"#oproot .hfil{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 6px}"+
+"#oproot .ht{border-collapse:collapse;width:100%;font-size:12.5px}#oproot .ht th,#oproot .ht td{text-align:left;padding:8px 8px;border-bottom:1px solid #ECEAE9;vertical-align:top}"+
+"#oproot .ht th{font-size:11px;color:#5E5A5B;text-transform:uppercase;letter-spacing:.04em;font-weight:700}"+
+"#oproot .ht code,#oproot .hev code{font-family:\"Roboto Mono\",Menlo,monospace;font-size:11.5px;background:#F5F4F3;border-radius:4px;padding:0 4px}"+
+"#oproot .ht .was{color:#5E5A5B}#oproot .ht .when{white-space:nowrap;font-variant-numeric:tabular-nums}"+
+"#oproot .fj{font:inherit;font-family:\"Roboto Mono\",Menlo,monospace;font-size:11.5px;font-weight:700;color:#231F20;background:#fff;border:1px solid #DAD8D7;border-radius:6px;padding:1px 6px;cursor:pointer;margin:0 4px 4px 0}"+
+"#oproot .fj:hover{border-color:#EE3224;color:#B2241A}#oproot .fj:focus-visible,#oproot .hseg button:focus-visible{outline:2px solid #B2241A;outline-offset:2px}"+
+"#oproot .fj.gone{text-decoration:line-through;color:#7A8595;cursor:default;border-style:dashed}"+
+"#oproot .hrefs a,#oproot .hrefs span{color:#B2241A;font-size:12px;margin-right:8px}#oproot .hrefs span{color:#5E5A5B}"+
+"#oproot .hseg{display:inline-flex;border:1px solid #DAD8D7;border-radius:8px;overflow:hidden;margin-right:8px}"+
+"#oproot .hseg button{font:inherit;font-size:12.5px;font-weight:700;color:#231F20;background:#fff;border:none;padding:5px 12px;cursor:pointer}#oproot .hseg button+button{border-left:1px solid #DAD8D7}#oproot .hseg button.on{background:#231F20;color:#fff}"+
+"#oproot .hmon{font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#B2241A;margin:18px 0 6px}"+
+"#oproot .hev{display:flex;gap:14px;padding:12px 0;border-top:1px solid #ECEAE9}#oproot .hev:first-of-type{border-top:none}"+
+"#oproot .hdate{flex:0 0 64px;font-family:\"Roboto Mono\",Menlo,monospace;font-size:12px;font-weight:700;color:#231F20;padding-top:2px}"+
+"#oproot .hbody{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:6px}"+
+"#oproot .htop{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}#oproot .htt{font-weight:700;font-size:13.5px;color:#231F20}"+
+"#oproot .hwho{font-size:11.5px;color:#5E5A5B}"+
+"#oproot .hbody ul{margin:0;padding-left:18px;font-size:13px;line-height:1.5;color:#231F20}#oproot .hbody li{margin:2px 0}"+
+"#oproot .hbody p{margin:0;font-size:13px;line-height:1.5;color:#5E5A5B}"+
+"#oproot .hev.future .hdate{color:#7A8595}#oproot .hev.future .htt{color:#5E5A5B}"+
+"#oproot .fh{margin-top:10px}#oproot .fhr{display:flex;gap:8px;font-size:12px;line-height:1.45;padding:3px 0}#oproot .fhr b{flex:0 0 46px;font-family:\"Roboto Mono\",monospace;font-size:11px;color:#231F20;padding-top:1px}"+
+"#oproot .fhl{font:inherit;font-size:12px;color:#B2241A;background:none;border:none;padding:0;margin-top:4px;cursor:pointer;text-decoration:underline}"+
+"@media (max-width:700px){#oproot .ht thead{display:none}#oproot .ht tr{display:block;border-bottom:1px solid #ECEAE9;padding:8px 0}#oproot .ht td{display:block;border:none;padding:3px 0}#oproot .hev{flex-direction:column;gap:4px}}";
+document.head.appendChild(css);})();
+
+var HS={decided:"Decided",approved:"Approved PR",proposed:"Proposed",open:"In an open PR",held:"Held",info:"Milestone"};
+var HSL={decided:"Agreed by the task force or a sub-group on a call",approved:"PR agreed by the task force; not yet merged into the spec",proposed:"Put to the task force; waiting for agreement",open:"Written in an open PR; not yet discussed as a group",held:"Discussed and parked, or sent back for clarification",info:"Process milestone, no field change"};
+
+/* What changed since draft 1. f: fields on the Object model tab (jumpable); gone: removed names. */
+var HCH=[
+ {f:["issued_to"],gone:["type"],was:"<code>type: standard | custom</code>, immutable.",now:"Removed. <code>issued_to</code> records where the seller released the proposal: one buyer, a route (marketplace, SSP or curator), or open to anyone eligible.",st:"decided",d:"2026-11-30",how:"Task force. Buyers do not think in standard and custom, and the useful distinction is readiness, which moves to the line item.",refs:["AI-72","PR 139","PR 76"]},
+ {f:["brief_ref"],was:"REQUIRED when <code>type</code> is <code>custom</code>.",now:"OPTIONAL. Present only when the proposal answers a brief. The brief itself is not embedded.",st:"decided",d:"2026-11-30",how:"Task force, with the removal of <code>type</code>.",refs:["AI-73",34]},
+ {f:["sold_as","min_commitment","role"],gone:["linked_execution"],was:"Subsettable unless the proposal mandates linked execution. #70 added <code>requires</code> and bonus lines (approved 26 Oct); PR #154 proposed <code>packages[]</code> instead.",now:"<code>sold_as</code> (whole or separately) and <code>min_commitment</code> on the proposal; <code>role</code> (core or add-on) on each line item. Line items never point at each other.",st:"proposed",d:"2026-11-30",how:"Task force folded packaging up to the proposal level. Next step: show required and optional line items explicitly in the example.",refs:[23,"PR 70","PR 154"]},
+ {f:["review"],was:"Readiness implied by <code>type</code>.",now:"<code>review: { required, sla }</code> per line item. A commit inside the bounds is binding at once unless review is required.",st:"proposed",d:"2026-11-30",how:"Suggested in the task force as the precise version of standard vs custom.",refs:["AI-75","AI-76"]},
+ {f:["channel"],was:"<code>dooh</code> is a channel; static out-of-home has no home.",now:"<code>ooh</code> with <code>medium: digital | static</code>. Digital-only fields appear only when medium is digital.",st:"decided",d:"2026-11-18",how:"OOH sub-group. One channel keeps mixed buys possible; separate pricing bases still need separate line items.",refs:[49,"PR 119","PR 148"]},
+ {f:["properties"],was:"Properties identified by domain only.",now:"Each property can carry app identity (store, bundle id) for app and CTV inventory.",st:"approved",d:"2026-10-26",how:"Task force approved PR #17.",refs:[15,"PR 17","PR 149"]},
+ {f:["commitment"],was:"No link to the version it was made against.",now:"Carries <code>proposal_id</code> and <code>version</code>, so a commit against a stale version can be refused.",st:"approved",d:"2026-10-26",how:"Task force approved PR #73.",refs:[24,"PR 73"]},
+ {f:["pricing[]"],gone:["floor"],was:"<code>pricing[].floor</code>, read by some as the auction floor.",now:"Clarified as the seller's offer floor (approved 26 Oct). PR #141 renames it <code>min_rate</code>.",st:"approved",d:"2026-10-26",how:"Task force approved the wording in PR #18; the rename is in open PR #141.",refs:[16,"PR 18","PR 141"]},
+ {f:["properties","audiences","formats"],was:"No key named for what the buyer picked.",now:"<code>selected[]</code> beside <code>included[]</code> on every selectable field: the options in effect, starting from <code>included[]</code>.",st:"open",d:"2026-11-04",how:"Open PR #141.",refs:[22,"PR 141"]},
+ {f:["hold_terms","hold"],gone:["hold_status"],was:"<code>hold_status</code> mixed the offered terms and the live hold in one requestable object.",now:"<code>hold_terms</code> (seller-set: what is offered) and <code>hold</code> (derived: the live hold).",st:"open",d:"2026-11-04",how:"Open PR #143.",refs:[66,156,"PR 143"]},
+ {f:["measurement_source"],gone:["vendor"],was:"<code>measurement_source</code> names its <code>vendor</code>.",now:"<code>measured_by</code>, paired with <code>counted_by</code> in the controlling measurement.",st:"open",d:"2026-11-04",how:"Open PR #147.",refs:[38,95,"PR 147"]},
+ {f:["creative_policy"],was:"Under Commercial terms.",now:"Unchanged. PR #152 would move it to Creative requirements.",st:"open",d:"2026-11-04",how:"Open PR #152.",refs:["PR 152"]},
+ {f:["daypart"],was:"Time windows with no time zone.",now:"Not changed yet. PR #123 adds a line-item time zone and window shape.",st:"held",d:"2026-10-26",how:"Task force held it until the time zone standard is confirmed against LEAP (Live Events Ad Playbook).",refs:[111,"PR 123"]},
+ {f:[],gone:["exclusions"],was:"No buyer block lists.",now:"Not in the model yet. PR #71 lets a buyer supply exclusions the seller declares it accepts.",st:"held",d:"2026-10-26",how:"Sent back for clarification: enforcement, third-party verification, mid-campaign changes, DTE roles.",refs:[25,"PR 71"]},
+ {f:[],gone:["manifest"],was:"No static manifest or resolvable URL.",now:"Not in the model yet. PR #76 proposes a manifest at a well-known URL.",st:"held",d:"2026-11-02",how:"Tabled until the seller SDK (now Proposal Store) settles generation, auth and distribution.",refs:[29,"PR 76"]},
+ {f:["terms_acceptance_required"],gone:["terms_ref"],was:"A boolean only.",now:"Not changed yet. PR #75 adds a terms reference (URL and hash); an array of terms supports addenda.",st:"held",d:"2026-11-02",how:"Discussed: hash named generically, SHA-256 as the default; whether the flag is a gate is still open.",refs:[27,"PR 75"]}
+];
+
+/* Dated record. k: decided | approved | proposed | open | held | info. f: fields touched. */
+var HEV=[
+ {d:"2026-09-21",k:"info",t:"Draft 1 presented to the task force",w:"Agentic Task Force",p:"Comment invited until 22 Oct, with weekly sessions to iterate. Signing proposals for provenance was raised (later #63 and PR #142).",f:["assent"]},
+ {d:"2026-09-22",k:"info",t:"Draft 1 published for public comment",w:"Spec · main branch",ul:["<code>audience_pricing</code> removed, generalised into <code>pricing</code> on any selectable field.","Per-field mutability markers introduced.","No-inheritance rule: every line item is self-contained.","<code>channel</code> added as the line-item switch; <code>committed_metrics[]</code> became <code>{ metric, value, basis }</code> tuples."],f:["channel","committed_metrics[]","audiences"],refs:["CHANGELOG"]},
+ {d:"2026-09-24",k:"info",t:"Seven open questions filed as issues",w:"GitHub",p:"Mutability, catalog refs, cross-channel guarantees, format registry gaps, min_line_items, settlement refs, environments.",refs:[2,3,4,5,6,7,8]},
+ {d:"2026-09-28",k:"info",t:"First filings from outside Tech Lab",w:"GitHub",p:"Per-geo pricing, app identity on properties, and what the floor means.",f:["geo","properties","pricing[]"],refs:[14,15,16]},
+ {d:"2026-10-05",k:"info",t:"Planned changes listed for the working group",w:"Agentic Task Force",ul:["Bonus lines, floor as offer price, app and CTV ids, country pricing.","Block lists, multi-publisher bundles, contract references, templates vs issued proposals.","Version checks, observed vs modeled audiences, manifest files, channel extensions."]},
+ {d:"2026-10-08",k:"info",t:"Change requests filed on packaging, versions, terms and briefs",w:"GitHub",p:"Including the buyer's selection key, bonus lines, commitment versions, templates and the brief reference.",f:["brief_ref","commitment"],refs:[22,23,24,25,26,27,29,34]},
+ {d:"2026-10-19",k:"decided",t:"Deterministic schema; channel sub-groups formed",w:"Agentic Task Force",ul:["Lean toward a strong deterministic schema. Compliance is binary, not graded.","Field names must be consistent even where fields are optional; descriptive fields can stay free text.","Linear TV, addressable TV and print sub-groups set up."]},
+ {d:"2026-10-22",k:"info",t:"Comment wave: 60+ filings and the first PRs",w:"GitHub",p:"OOH as its own channel, lifecycle, signing, holds, placement, DOOH, audio and video issues; PRs #70 to #76 opened.",f:["channel","hold_terms"],refs:[49,59,64,66,89,92,"PR 70","PR 76"]},
+ {d:"2026-10-26",k:"approved",t:"First four PRs approved",w:"Agentic Task Force",ul:["Approved: app identity on properties (PR #17), floor is the offer floor (PR #18), bonus lines (PR #70), commitment pins proposal_id and version (PR #73).","Held: buyer block lists (PR #71) for clarification; daypart time zone (PR #123) until the standard is confirmed.","Public comment extended to 10 Nov."],f:["properties","pricing[]","commitment","daypart"],refs:["PR 17","PR 18","PR 70","PR 73","PR 71","PR 123"]},
+ {d:"2026-11-02",k:"held",t:"Manifest tabled; terms references discussed",w:"Agentic Task Force",ul:["Resolvable URL and manifest (PR #76) tabled until the seller SDK is updated. Publishers want controlled access, not open exposure.","Terms reference (PR #75): name the hash generically; an array of terms supports addenda.","Post-agreement changes: adopt OpenDirect's change request object."],f:["terms_acceptance_required","negotiation_history[]"],refs:["PR 76","PR 75","PR 144"]},
+ {d:"2026-11-04",k:"open",t:"Sixteen-PR stack opened",w:"GitHub",p:"Parties, lifecycle, buyer writes (selected[], min_rate), signing, holds, pricing, settlement, DOOH, properties, video and audio, audience and formats. PR #154 (5 Nov) proposed packages[] in place of bonus lines.",f:["hold_terms","hold","measurement_source","properties","audiences"],refs:["PR 137","PR 141","PR 143","PR 147","PR 152","PR 154"]},
+ {d:"2026-11-10",k:"info",t:"Public comment closed",w:"Process",p:"122 issues and 32 PRs to work through for 1.0."},
+ {d:"2026-11-12",k:"info",t:"Contribution Terms required on every issue and PR",w:"Spec repo · PR #162 merged",refs:["PR 162"]},
+ {d:"2026-11-16",k:"decided",t:"1.0 schedule and scope",w:"Agentic Task Force",ul:["Review consolidated proposal first week of December; vote 14 Dec; publish target 16 Dec.","Core for 1.0: lifecycle and signing, parties, pricing and fees, settlement, Deals API handoff, schema fixes.","If possible: channel naming, video and audio, daypart and geo, DOOH, packaging. Likely 1.1: print, static OOH, linear TV."]},
+ {d:"2026-11-18",k:"decided",t:"Out-of-home shape agreed",w:"OOH sub-group",ul:["One <code>ooh</code> channel with <code>medium: digital | static</code>, not two channels.","Venue type mandatory, from the AdCOM venue taxonomy; lat and long recommended, not required.","Loop fields from OpenDirect 2.1, all optional; say impressions, not impacts.","Print responsibility captured for static; briefs stay open format with published best practice."],f:["channel"],refs:[49,"PR 148"]},
+ {d:"2026-11-30",k:"decided",t:"type removed; packaging moved to the proposal",w:"Agentic Task Force",ul:["Decided: remove <code>type</code> (standard | custom). <code>brief_ref</code> already says whether a proposal answers a brief.","Proposed: <code>sold_as</code>, <code>min_commitment</code> and line-item <code>role</code> in place of packages[] and requires.","Proposed: a readiness flag per line item, now <code>review</code>.","Publish this explorer for community feedback."],f:["issued_to","brief_ref","sold_as","min_commitment","role","review"],refs:["AI-72","AI-73","PR 154"]},
+ {d:"2026-12-02",k:"info",t:"Explorer published, with this history",w:"openproposal-explorer"},
+ {d:"2026-12-14",k:"info",t:"Task force vote on the final text",w:"Planned",future:true},
+ {d:"2026-12-16",k:"info",t:"OpenProposal 1.0 publish target",w:"Planned",future:true}
+];
+
+var MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function hd(d){var p=d.split("-");return +p[2]+" "+MON[+p[1]-1];}
+function hpill(k){return H("span","hs "+k,HS[k]);}
+function hrefLink(r){var s=String(r);
+ if(/^AI-/.test(s))return H("span",null,s);
+ if(s==="CHANGELOG"){var c=H("a",null,"CHANGELOG");c.href=GH+"blob/main/spec/CHANGELOG.md";c.target="_blank";c.rel="noopener";return c;}
+ var pr=s.indexOf("PR ")===0,n=pr?s.slice(3):s;var a=H("a",null,(pr?"PR #":"#")+n);a.href=GH+(pr?"pull/":"issues/")+n;a.target="_blank";a.rel="noopener";return a;}
+function hrefs(rs){var w=H("span","hrefs");(rs||[]).forEach(function(r){w.appendChild(hrefLink(r));});return w;}
+function chipIs(x,n){var t=x.textContent;return t===n||t.indexOf(n+": ")===0;}
+function hasChip(n){return [].some.call(tabModel.querySelectorAll(".chip"),function(x){return chipIs(x,n);});}
+function jumpTo(n,e){if(e){e.stopPropagation();}
+ var tb=document.getElementById("tb-model");if(tb)tb.click();
+ var c=[].filter.call(tabModel.querySelectorAll(".chip"),function(x){return chipIs(x,n);})[0];
+ if(c){c.scrollIntoView({block:"center",behavior:"smooth"});c.click();c.focus({preventScroll:true});}}
+function fbtn(n,gone){var b=H("button","fj"+(gone?" gone":""),n);b.type="button";
+ if(gone){b.disabled=true;b.title="Removed or not in the model yet";}
+ else{b.title="Show "+n+" on the Object model tab";b.addEventListener("click",function(e){jumpTo(n,e);});}
+ return b;}
+
+var hFilter="all",hOrder="new";
+function renderHistory(){
+ tabHist.innerHTML="";
+ var intro=H("div","box");intro.appendChild(H("div","boxhdr","How the model got here"));
+ var ip=H("p","hint2");ip.innerHTML="The <b>Object model</b> tab always shows the current working model. This tab is the record behind it: what <a href=\""+GH+"blob/main/spec/openproposal-3.0.md\" target=\"_blank\" rel=\"noopener\">draft 1 on main</a> says, what has changed since, and when and where the community settled each change. Nothing below is merged into the spec yet; the task force votes on the final text on 14 Dec.";
+ intro.appendChild(ip);
+ var key=H("div","hkey");["decided","approved","proposed","open","held"].forEach(function(k){var s=H("span","k");s.appendChild(hpill(k));s.appendChild(document.createTextNode(HSL[k]));key.appendChild(s);});
+ intro.appendChild(key);tabHist.appendChild(intro);
+
+ var cb=H("div","box");var ch=H("div","boxhdr","What has changed since draft 1");ch.appendChild(H("span",null,"Click a field to open it"));cb.appendChild(ch);
+ var fil=H("div","hfil");var cnt={all:HCH.length};HCH.forEach(function(r){cnt[r.st]=(cnt[r.st]||0)+1;});
+ [["all","All"],["decided","Decided"],["approved","Approved PR"],["proposed","Proposed"],["open","Open PR"],["held","Held"]].forEach(function(o){if(!cnt[o[0]])return;
+  var b=H("button","ksb",o[1]+" · "+cnt[o[0]]);b.type="button";b.setAttribute("aria-pressed",hFilter===o[0]?"true":"false");
+  b.addEventListener("click",function(e){e.stopPropagation();hFilter=o[0];renderHistory();});fil.appendChild(b);});
+ cb.appendChild(fil);
+ var tb=H("table","ht");tb.innerHTML="<thead><tr><th>Field</th><th>Draft 1</th><th>Now</th><th>Status</th><th>When and how</th></tr></thead>";var body=H("tbody");
+ HCH.filter(function(r){return hFilter==="all"||r.st===hFilter;}).forEach(function(r){var tr=H("tr");
+  var c1=H("td");(r.gone||[]).forEach(function(n){c1.appendChild(fbtn(n,true));});r.f.forEach(function(n){c1.appendChild(fbtn(n,!hasChip(n)));});tr.appendChild(c1);
+  var c2=H("td","was");c2.innerHTML=r.was;tr.appendChild(c2);
+  var c3=H("td");c3.innerHTML=r.now;tr.appendChild(c3);
+  var c4=H("td");c4.appendChild(hpill(r.st));tr.appendChild(c4);
+  var c5=H("td");var w=H("div","when");w.appendChild(H("b",null,hd(r.d)));c5.appendChild(w);var hw=H("div");hw.innerHTML=r.how;hw.style.margin="2px 0 4px";c5.appendChild(hw);c5.appendChild(hrefs(r.refs));tr.appendChild(c5);
+  body.appendChild(tr);});
+ tb.appendChild(body);cb.appendChild(tb);tabHist.appendChild(cb);
+
+ var tl=H("div","box");var th=H("div","boxhdr","Timeline");th.appendChild(H("span",null,"Calls, filings and milestones, 2026"));tl.appendChild(th);
+ var seg=H("div","hseg");[["new","Newest first"],["old","Oldest first"]].forEach(function(o){var b=H("button",hOrder===o[0]?"on":null,o[1]);b.type="button";b.setAttribute("aria-pressed",hOrder===o[0]?"true":"false");b.addEventListener("click",function(e){e.stopPropagation();hOrder=o[0];renderHistory();});seg.appendChild(b);});
+ var sw=H("div");sw.style.margin="8px 0 0";sw.appendChild(seg);tl.appendChild(sw);
+ var evs=HEV.slice();if(hOrder==="new")evs.reverse();var lastM="";
+ evs.forEach(function(ev){var m=ev.d.slice(0,7);if(m!==lastM){lastM=m;tl.appendChild(H("div","hmon",MON[+m.slice(5)-1]+" "+m.slice(0,4)));}
+  var r=H("div","hev"+(ev.future?" future":""));r.appendChild(H("div","hdate",hd(ev.d)));
+  var b=H("div","hbody");var top=H("div","htop");top.appendChild(H("span","htt",ev.t));if(!ev.future)top.appendChild(hpill(ev.k));b.appendChild(top);
+  if(ev.w)b.appendChild(H("div","hwho",ev.w));
+  if(ev.p){var p=H("p");p.innerHTML=ev.p;b.appendChild(p);}
+  if(ev.ul){var ul=H("ul");ev.ul.forEach(function(x){var li=H("li");li.innerHTML=x;ul.appendChild(li);});b.appendChild(ul);}
+  if(ev.f&&ev.f.length){var fw=H("div");ev.f.forEach(function(n){fw.appendChild(fbtn(n,!hasChip(n)));});b.appendChild(fw);}
+  if(ev.refs)b.appendChild(hrefs(ev.refs));
+  r.appendChild(b);tl.appendChild(r);});
+ tabHist.appendChild(tl);
+ var src=H("p","hint2","Sources: the spec repo's issues, PRs and changelog, and the task force and sub-group calls. Dates are when a change was decided, approved or filed, not when it merges.");src.style.margin="0 0 8px";tabHist.appendChild(src);
+}
+setTimeout(renderHistory,0); /* after the Object model has rendered its chips */
+
+/* Field history in the detail panel on the Object model tab. */
+function histFor(f){var out=[];
+ HCH.forEach(function(r){if(r.f.indexOf(f.n)>=0)out.push({d:r.d,k:r.st,t:r.now.replace(/<[^>]+>/g,"")});});
+ HEV.forEach(function(ev){if(!ev.future&&ev.f&&ev.f.indexOf(f.n)>=0)out.push({d:ev.d,k:ev.k,t:ev.t});});
+ out.sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0;});return out;}
+var _sdH=showDetail;showDetail=function(f,isPinned){_sdH(f,isPinned);if(!isPinned)return;var h=histFor(f);if(!h.length)return;
+ var box=H("div","fh");box.appendChild(H("div","exl","HISTORY"));
+ h.forEach(function(x){var r=H("div","fhr");r.appendChild(H("b",null,hd(x.d)));var t=H("span");t.appendChild(document.createTextNode(x.t+" "));var pl=hpill(x.k);pl.style.fontSize="10px";pl.style.padding="1px 6px";t.appendChild(pl);r.appendChild(t);box.appendChild(r);});
+ var lk=H("button","fhl","Open the History tab");lk.type="button";lk.addEventListener("click",function(e){e.stopPropagation();var b=document.getElementById("tb-history");if(b){b.click();window.scrollTo({top:0,behavior:"smooth"});}});box.appendChild(lk);
+ detail.appendChild(box);};
+
 var tabs=H("div","tabs");tabs.setAttribute("role","tablist");
-[["model","Object model",tabModel],["lifecycle","Lifecycle",tabLife],["catalog","Catalog",tabCat]].forEach(function(t,i){var b=H("button","tab",t[1]);b.type="button";b.id="tb-"+t[0];b.setAttribute("role","tab");b.setAttribute("aria-selected",i?"false":"true");b.setAttribute("aria-controls","tab-"+t[0]);
- b.addEventListener("click",function(){tabs.querySelectorAll(".tab").forEach(function(x){x.setAttribute("aria-selected",x===b?"true":"false");});[tabModel,tabLife,tabCat,tabKey].forEach(function(p){p.hidden=p!==t[2];});hideDetail(true);});tabs.appendChild(b);});
+[["model","Object model",tabModel],["lifecycle","Lifecycle",tabLife],["catalog","Catalog",tabCat],["history","History",tabHist]].forEach(function(t,i){var b=H("button","tab",t[1]);b.type="button";b.id="tb-"+t[0];b.setAttribute("role","tab");b.setAttribute("aria-selected",i?"false":"true");b.setAttribute("aria-controls","tab-"+t[0]);
+ b.addEventListener("click",function(){tabs.querySelectorAll(".tab").forEach(function(x){x.setAttribute("aria-selected",x===b?"true":"false");});[tabModel,tabLife,tabCat,tabKey,tabHist].forEach(function(p){p.hidden=p!==t[2];});hideDetail(true);});tabs.appendChild(b);});
 var sub=H("div","sub","AAMP 3.0, Version 3.0 draft 1, with proposed channel profiles. Hover a field for detail. Model v1.4, November 20, 2026.");
 var stat=H("div","stat");stat.innerHTML="<b>71 fields; the buyer can act on 23</b> · 20 resolve against the seller's published limits · Only 3 require asking the seller (a round trip) · <b>channel</b> picks which profile applies";
 root.appendChild(title);root.appendChild(tabs);root.appendChild(wrap);root.appendChild(footer);
