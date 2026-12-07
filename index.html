@@ -422,6 +422,40 @@ li.groups.forEach(function(g){g.f.forEach(function(f){f.e=EX.li[f.n];});});
  ]);
 })();
 
+/* ---------- Signing (PR #142) and holds (PR #143), Dec 7 ----------
+   assent becomes assent[] over record_digest; signed messages under a Web Bot Auth profile.
+   Open for the 14 Dec vote: MAY or SHOULD sign. */
+(function(){
+ var findG=function(box,g){var r=null;box.groups.forEach(function(gr){if(gr.g===g)r=gr;});return r;};
+ var idg=findG(proposal,"Identity & Lifecycle");
+ var at=-1;idg.f.forEach(function(f,i){if(f.n==="assent")at=i;});
+ var SQ="For the 14 Dec vote: MAY sign (as PR #142 has it) or SHOULD sign, with each party keeping the evidence when it does. Buyers asked for both sides to sign the deal and for it to be provable months later.";
+ var assent={n:"assent[]",m:"derived",st:"pr",
+  d:"The parties' acts, append-only. Each entry names its role (a buyer's commitment, the seller's acceptance, and so on) and carries the record_digest it agrees to. A deal is agreed when a buyer entry and a seller entry match over one digest. Replaces draft 1's assent object, which pointed at a signature scheme \"WS1\" the spec never defined (#36).",
+  e:"assent:\n  - role: commitment      # the buyer\n    party: agency.example\n    record_digest: \"sha256:9f2c…\"\n    at: \"2026-10-02T14:05:00Z\"\n  - role: acceptance      # the seller\n    party: publisher.example\n    record_digest: \"sha256:9f2c…\"\n    at: \"2026-10-02T14:06:10Z\"\n# matching pair: agreed",
+  src:"PR #142 · #63 · #45",aka:"assent (draft 1, \"signed under WS1\")",open:""};
+ var digest={n:"record_digest",m:"derived",st:"pr",
+  d:"SHA-256 over the binding record: the agreed terms, with advisory fields left out. It proves both parties agreed to the same bytes. It sits on each assent[] entry, not on the proposal. A later version of the proposal does not touch the agreed record.",
+  e:"record_digest: \"sha256:9f2c4e…\"\n# 'sha256:' + 64 hex characters\n# over the binding record (§ 4.1.1)",
+  src:"PR #142 · #137 (Digest type)",aka:"",open:""};
+ var signed={n:"signed messages (Web Bot Auth)",m:"derived",st:"pr",prop:true,
+  d:"Every request and response is signed as an HTTP Message Signature (RFC 9421), with the key published under the sender's own domain. The buyer's commit and the seller's acceptance therefore arrive signed. A party that keeps the signed message and the key directory it checked against can prove the deal later, even after the key rotates. The signature shows which company sent the entry, not that the signer had authority to bind it (#57, for 1.1).",
+  e:"Signature-Input: sig1=(\"@method\" \"@target-uri\"\n  \"content-digest\");keyid=\"k-2026-10\";\n  created=1791900300;tag=\"web-bot-auth\"\nSignature: sig1=:MEUCIQ…:\nContent-Digest: sha-256=:X48E9q…:",
+  src:"PR #142 (§ 2.8) · iab-agentic-primitives PR #4",aka:"",open:SQ};
+ if(at>=0){idg.f.splice(at,1,assent,digest,signed);}else{idg.f.push(assent,digest,signed);}
+ idg.f.push({n:"encrypted deal record",m:"derived",st:"call",prop:true,
+  d:"An encrypted copy of the agreed record and its signed messages that only the two parties can unlock: an audit trail for disputes. Not in the spec. Planned as a Proposal Store prototype, then brought to the task force. Distinct from signing: each party still signs with its own public key.",
+  e:"# Proposal Store, after 1.0\nagreed_record: <encrypted>\nunlock: buyer key + seller key",
+  src:"Buyer feedback, Dec",aka:"\"shared signed transaction key\"",open:"Whether it ever needs a standard format: only once a buyer on other software has to open the same record."});
+ var com=findG(li,"Commercial");
+ var hi=-1;com.f.forEach(function(f,i){if(f.n==="hold")hi=i;});
+ var hl={n:"hold_limits",m:"seller-set",st:"pr",
+  d:"Declared in the seller's manifest, not on a line item: the most holds the seller grants at once, per buyer and per advertiser. A hold request over a limit is declined. Lowering a limit doesn't release a hold already granted.",
+  e:"hold_limits:\n  per_buyer: 5\n  per_advertiser: 2",
+  src:"Spec § 5.6.2 · #156",aka:"",open:""};
+ if(hi>=0)com.f.splice(hi+1,0,hl);else com.f.push(hl);
+})();
+
 
 /* ---------- Channel profiles (v1.4) ----------
    Each channel: which core fields drop out (absent, not empty), which core fields read differently,
@@ -837,6 +871,7 @@ var HEV=[
  {d:"2026-11-30",k:"decided",t:"type removed; packaging moved to the proposal",w:"Agentic Task Force",ul:["Decided: remove <code>type</code> (standard | custom). <code>brief_ref</code> already says whether a proposal answers a brief.","Proposed: <code>sold_as</code>, <code>min_commitment</code> and line-item <code>role</code> in place of packages[] and requires.","Proposed: a readiness flag per line item, now <code>review</code>.","Publish this explorer for community feedback."],f:["issued_to","brief_ref","sold_as","min_commitment","role","review"],refs:["AI-72","AI-73","PR 154"]},
  {d:"2026-12-02",k:"info",t:"Buyer-platform asks",w:"Member working session",ul:["Include and exclude on audiences and every targeting dimension; exclude wins; limits per product.","AND / OR groups with a min and max per group; audiences as an array of dimensions; contextual targeting.","Product categories in <code>creative_policy</code>, on the IAB Ad Product Taxonomy.","Fixed targeting a template always carries; the template schema itself.","Negotiation history that says why a submission failed and offers fixes.","One proposal per market; a proposal_id per buyer; rates by seat; a per-deal frequency cap."],f:["audiences: include / exclude","audiences: groups (AND / OR)","creative_policy.product_categories","required[] (fixed targeting)","negotiation_history[].options","rates by seat"]},
  {d:"2026-12-02",k:"info",t:"Explorer published, with this history",w:"openproposal-explorer"},
+ {d:"2026-12-07",k:"open",t:"Signing: MAY or SHOULD",w:"Agentic Task Force",ul:["PR #142: a deal is agreed when buyer and seller <code>assent[]</code> entries match over one <code>record_digest</code>.","Messages are signed under a Web Bot Auth profile, with keys on each party's own domain; kept evidence proves the deal after a key rotates.","Open for 14 Dec: signing optional (MAY) or recommended (SHOULD). An encrypted deal record goes to a Proposal Store prototype; authority to bind (#57) goes to 1.1."],f:["assent[]","record_digest","signed messages (Web Bot Auth)","encrypted deal record","hold_limits"]},
  {d:"2026-12-14",k:"info",t:"Task force vote on the final text",w:"Planned",future:true},
  {d:"2026-12-16",k:"info",t:"OpenProposal 1.0 publish target",w:"Planned",future:true}
 ];
