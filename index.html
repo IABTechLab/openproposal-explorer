@@ -360,6 +360,68 @@ var EX={proposal:{"proposal_id": "proposal_id:  \"newscorp-us-q4-2026-omni\"", "
 (function(){var pe={"sold_as": "sold_as: whole        # one package\n# a commit must name every core line item:\n#   business-daily-display, markets-video, news-ctv\n# sold_as: separately = each line committable alone", "min_commitment": "min_commitment:\n  basis: spend\n  amount: 50000.00\n  currency: USD\n# add-ons unlock once this is met", "assent": "assent:\n  version: 3\n  buyer:  { party: \"agency.example\",\n            at: \"2026-10-02T14:05:00Z\" }\n  seller: { party: \"examplepub.example\",\n            at: \"2026-10-02T14:20:00Z\" }", "brief_ref": "brief_ref: \"agency-a/briefs/q1-auto-launch@2\"", "specifications": "specifications: >\n  Display and video across two business-news\n  sites; CTV via weather and sports apps.\n  First-party B2B audiences with clean-room\n  activation."},le={"review": "review:\n  required: false   # buy now: a commit inside\n                    # the bounds is binding\n# needs a person:\n# review: { required: true, sla: P2D }\n# no answer within sla: the commit lapses", "role": "role: core   # part of the package\n\n# an add-on line on the same proposal:\n- line_item_id: earnings-week-takeover\n  role: add_on\n  pricing: [{ cost_method: FLAT,\n              gross_rate: 5000.00 }]\n  # only with the package, once\n  # min_commitment is met", "line_item_id": "line_item_id: \"business-daily-display\"", "status": "status: published\n  # draft | published | under_review | agreed\n  # withdrawn | sold_out | expired", "content_detail": "content_detail:\n  sections: [markets, earnings, tech]\n  shows:    [\"Morning Markets\"]", "buyer_supplied": "buyer_supplied:\n  segments_allowed:    true\n  suppression_allowed: true\n  match_rate_expected: 0.65\n  suppression_list:\n    { source: advertiser_crm, size: 340000 }", "specs": "specs:\n  \"display/300x250\":\n    max_kb: 150\n    mime: [image/png, text/html]", "third_party_tags": "third_party_tags:\n  wrappers: [vast, javascript]\n  vast_versions: [\"4.0\", \"4.2\"]", "assets[]": "assets:\n  - asset_id: \"cr-1042\"\n    format_ref: \"display/300x250\"\n    url_or_tag: \"https://cdn.agency.example/cr-1042.js\"\n    submitted_at: \"2026-09-20T10:00:00Z\"\n    approval_status: pending", "approval": "approval:\n  sla: P2D\n  revisions_allowed: 2", "hold_terms": "hold_terms:\n  available: true\n  duration: P7D\n# was part of hold_status (draft 1)", "hold": "hold:                 # absent until asked\n  status: held\n  version: 3\n  valid_until: \"2026-10-09T17:00:00Z\"\n# was part of hold_status (draft 1)", "min_spend": "min_spend: 10000.00", "cancellation_policy": "cancellation_policy:\n  available:\n    - { id: c14, notice_duration: P14D }\n    - { id: c30, notice_duration: P30D }\n  included: [c30]\n  pricing: { c14: { delta_pct: 5 } }", "exclusivity": "exclusivity:\n  available:\n    - { id: category, scope: auto }\n  included: []\n  pricing: { category: { delta_cpm: 3.00 } }", "committed_metrics[]": "committed_metrics:\n  - { metric: viewable_rate,\n      value: 0.70, basis: mrc }", "measurement_source": "measurement_source:\n  available:\n    - { measured_by: \"IAS\", attribution_window: 30d }\n    - { measured_by: \"DoubleVerify\", attribution_window: 30d }\n  included: [\"IAS\"]", "shortfall_remedy": "shortfall_remedy:\n  available: [makegood, credit]\n  included: [makegood]", "reporting": "reporting:\n  available:\n    - { feed_type: aggregate, cadence: daily }\n    - { feed_type: log_level, cadence: daily }\n  included: [aggregate]\n  pricing: { log_level: { delta_flat: 2500.00 } }", "buying_route": "buying_route: PUBLISHER_AD_SERVER", "transaction_mechanism": "transaction_mechanism:\n  available: [PROGRAMMATIC_GUARANTEED,\n              PREFERRED_DEAL]\n  included: [PROGRAMMATIC_GUARANTEED]", "serving_mode": "serving_mode: client_side   # ssai | dai", "deal_id_issuance": "deal_id_issuance: issued_at_commitment", "buyer_requirements": "buyer_requirements:\n  seat_required: true\n  dsp_allowed: [\"dsp-a\", \"dsp-b\"]\n  dsp_seat_id: \"seat-99812\"     # supplied\n  dsp_id: \"dsp-a-prod\"          # supplied", "serving_platform": "serving_platform: \"Google Ad Manager\"", "external_references[]": "external_references:\n  - { system: prisma, namespace: agency-a,\n      id: \"IO-55821\", role: io_id }\n  - { system: gam, namespace: examplepub,\n      id: \"line-9921\", role: line_item }", "correlation_id": "correlation_id: \"ep-q4-2026/business-daily-display\"", "billing": "billing:\n  supplier_id: \"examplepub\"\n  billing_supplier_id: \"examplepub-billing\"\n  payment_terms: net_60\n  invoicing_party: seller", "supported_order_systems[]": "supported_order_systems: [prisma, mediaocean]"};Object.keys(pe).forEach(function(k){if(!EX.proposal[k])EX.proposal[k]=pe[k];});Object.keys(le).forEach(function(k){if(!EX.li[k])EX.li[k]=le[k];});})();
 proposal.groups.forEach(function(g){g.f.forEach(function(f){f.e=EX.proposal[f.n];});});
 li.groups.forEach(function(g){g.f.forEach(function(f){f.e=EX.li[f.n];});});
+/* ---------- Amazon Ads asks (working session, 2 Dec) ----------
+   Raised on the call and in Amazon's hackathon notes. Proposed, not yet put to the task force. */
+(function(){
+ var A="Amazon Ads working session, 2 Dec";
+ var Q=function(n,m,d,e,aka,open){return{n:n,m:m,st:"call",prop:true,d:d,e:e,src:A,aka:aka||"",open:open||""};};
+ var add=function(box,g,fs){box.groups.forEach(function(gr){if(gr.g===g)fs.forEach(function(f){gr.f.push(f);});});};
+ add(proposal,"Identity & Lifecycle",[
+  Q("proposal_id per buyer","immutable","A seller sells one product to many buyers: a handful of shelf items can become about 100 proposals. Each proposal issued to a buyer gets its own proposal_id, starting at version 1; the shelf item it came from keeps its own id on the seller side. Amazon couldn't tell from draft 1 whether a proposal_id is tied to one product.",
+   "# shelf item (seller side, a template)\ntemplate: \"tpl-ctv-sports-us\"\n\n# issued to one buyer\nproposal_id: \"pub-ctv-sports-us-0042\"\nversion: 1\nissued_from: \"tpl-ctv-sports-us\"",
+   "issued_from (PR #140) · proposal_template_id (#26, PR #74)","Amazon asked for the template schema itself: Proposal Store to publish it, with fixed targeting (see required[])."),
+  Q("one proposal per market","seller-set","The same product sold in several countries is published as separate proposals, one per country, because pricing and requirements differ by market.",
+   "# Belgium\nproposal_id: \"pub-event-sponsorship-be\"\n# UAE\nproposal_id: \"pub-event-sponsorship-ae\"\n# same product, own pricing and requirements",
+   "markets and per-geo price deltas (PR #72) keep one proposal across markets","Whether to document this as the pattern, or prefer per-geo pricing within one proposal."),
+  Q("negotiation_history[].message / error","derived","When a submission fails, the seller says why, in a code and in words the buyer's agent can act on, and the entry names the line item it is about.",
+   "- version: 2\n  actor: seller\n  action: declined\n  line_item_id: \"ctv-sports\"\n  reason: unresolved_values\n  message: \"Geo code 7030 isn't in our geo\n    catalog. Correct or remove it and\n    commit again.\"",
+   "ErrorObject { code, detail, pointer, retry } on the response (PR #138); HistoryPath.line_item_id (PR #137)","Whether errors belong in the append-only record or only on the response."),
+  Q("negotiation_history[].options","derived","With a decline, the seller can offer fixes the buyer's agent can take as they are: \"this failed, but with any of these changes it would work.\"",
+   "options:\n  - { pointer: \"/geo/selected\",\n      remove: [\"7030\"] }\n  - { pointer: \"/commitment/amount\",\n      value: 8000.00 }",
+   "","Not in the PR stack. Shape to agree: a list of field changes, each a pointer and a value.")
+ ]);
+ add(li,"Audience",[
+  Q("audiences: include / exclude","selectable","Each audience dimension has an included side and an excluded side. Exclude always wins: \"don't target children, but target action movies.\" The seller says per product which dimensions allow include, which allow exclude, and how many of each (for example 10 includes, 1 exclude).",
+   "audiences:\n  - dimension: behavioral\n    included:\n      selected: [\"adults-18-plus\"]\n      min_select: 0\n      max_select: 10\n    excluded:\n      selected: [\"children\"]\n      max_select: 1",
+   "excluded[] on options marked excludable (PR #151)","PR #151 has no separate limit on exclusions, and no min_select."),
+  Q("audiences: groups (AND / OR)","selectable","Selections combine in groups: OR within a group, AND across groups, with a minimum and maximum per group. \"Children or adults, and action or romance\" can't be written in draft 1.",
+   "selected:\n  - [\"children\", \"adults\"]    # either\n  - [\"action\", \"romance\"]    # and either\ngrouping_allowed: true\nmin_select: 0\nmax_select: 100",
+   "combine: any | all across the whole set (PR #151)","combine applies one operator to everything in effect; groups need a nested shape."),
+  Q("audiences[].dimension","seller-set","audiences becomes an array, one entry per catalog, each naming its dimension (behavioral, contextual, interest, ...). Every exchange brings its own categories, and the fixed targeting envelope doesn't hold them all.",
+   "audiences:\n  - dimension: behavioral\n    available: { ... }\n  - dimension: contextual\n    available: { ... }",
+   "audiences with taxonomy_ref per option (PR #151)","Amazon's examples point each dimension at a catalog by reference. PR #137 removes catalog_ref.")
+ ]);
+ add(li,"Creative",[
+  Q("creative_policy.product_categories","selectable","Which advertiser product categories may run: included and excluded, from the IAB Ad Product Taxonomy. Amazon maps its own retail categories (cleaning, automotive) onto IAB cat and bcat.",
+   "creative_policy:\n  product_categories:\n    taxonomy: \"IAB Ad Product Taxonomy 2.0\"\n    included: { selected: [], min_select: 1,\n                max_select: 50 }\n    excluded: { selected: [] }",
+   "creative_policy is a term with no structure in the PR stack","Whether to reuse OpenRTB cat / bcat codes directly.")
+ ]);
+ add(li,"Targeting",[
+  Q("targeting: include / exclude","settable","Every targeting dimension (geo, device, content) has an include list and an exclude list, as Amazon's buyer UI does for location and device. Exclude wins.",
+   "geo:\n  included: [\"US\"]\n  excluded: [\"US-AK\", \"US-HI\"]\ndevice:\n  included: [3, 7]      # AdCOM device types\n  excluded: []",
+   "accepted_exclusions / exclusions for block lists (PR #71, #151)",""),
+  Q("required[] (fixed targeting)","seller-set","Targeting a product always carries: \"always North America\", \"always action movies\". The buyer sees it and cannot drop it, and the seller enforces it in every later version.",
+   "geo:\n  available: [US, CA, MX]\n  required:  [US]    # always in effect\n  selected:  [US, CA]",
+   "included[] (PR #141): in the base price, but the buyer's selected[] can drop it","A required[] key on Selectable, or a seller-set marker per option."),
+  Q("contextual","selectable","Content and contextual targeting (program, genre, category) as its own dimension. Draft 1 has no contextual targeting.",
+   "contextual:\n  available:\n    - { id: \"program:linear-sports\" }\n    - { id: \"genre:action\" }\n  selected: [\"genre:action\"]",
+   "programs (PR #150) · content_categories (OOH) · #48 taxonomy_ref",""),
+  Q("frequency_cap: per deal","settable","A supply-side cap the exchange applies to the deal, separate from the buyer's campaign cap in the DSP.",
+   "frequency_cap:\n  count: 3\n  period: P1D\n  basis: household\n# applied at the deal, not the campaign",
+   "frequency_cap (settable)","Whether preferred deals offer it, or only programmatic guaranteed.")
+ ]);
+ add(li,"Commercial",[
+  Q("exclusivity: category separation","selectable","Competitive separation by product category: no two ads from one category together.",
+   "exclusivity:\n  available:\n    - { id: category_separation,\n        scope: product_category }",
+   "exclusivity options (PR #146)","")
+ ]);
+ add(li,"Eligibility",[
+  Q("rates by seat","seller-set","The buyer's seat decides which products, audiences and rates it sees. A rate the agency negotiated (7.00 against a 9.82 list) must be the one offered; Amazon calls this table stakes.",
+   "eligible_seats:\n  - { dsp: \"dsp.example\", seat: \"seat-123\" }\npricing:\n  - { cost_method: CPM, list_rate: 9.82,\n      agreed_rate: 7.00 }",
+   "eligible_seats[] and SeatRef (PR #139); issued proposals to one buyer","Proving which advertiser a request is for is the trust layer, outside the spec.")
+ ]);
+})();
+
 
 /* ---------- Channel profiles (v1.4) ----------
    Each channel: which core fields drop out (absent, not empty), which core fields read differently,
@@ -697,7 +759,7 @@ tabKey.appendChild(kb);
 var title=H("div","brandbar");var bars=H("div","bars");bars.appendChild(H("i","bi"));bars.appendChild(H("i","br"));title.appendChild(bars);
 var tl=H("div");tl.appendChild(H("p","eyebrow","AAMP 3.0 · OpenProposal"));var h1=H("h1",null,"OpenProposal ");h1.appendChild(H("span","acc","object model"));tl.appendChild(h1);title.appendChild(tl);
 var lg=document.createElement("img");lg.src="techlab-logo.png";lg.alt="IAB Tech Lab";lg.width=132;lg.height=19;lg.style.marginTop="26px";title.appendChild(lg);
-var footer=H("div");var bs=H("div","basestrip");["r","g","sp","k"].forEach(function(c){bs.appendChild(H("i",c));});footer.appendChild(bs);var ft=H("div","foot");ft.appendChild(H("span",null,"IAB Tech Lab · OpenProposal 3.0 draft 1, with proposed changes from the working groups"));ft.appendChild(H("span",null,"Model v2.3 · 2 Dec 2026"));footer.appendChild(ft);
+var footer=H("div");var bs=H("div","basestrip");["r","g","sp","k"].forEach(function(c){bs.appendChild(H("i",c));});footer.appendChild(bs);var ft=H("div","foot");ft.appendChild(H("span",null,"IAB Tech Lab · OpenProposal 3.0 draft 1, with proposed changes from the working groups"));ft.appendChild(H("span",null,"Model v2.4 · 7 Dec 2026"));footer.appendChild(ft);
 /* ---------- History (v2.3) ----------
    The Object model tab is always the current working model. This tab records how it got there:
    draft 1 on main, what has changed since, and where and when each change was settled. */
@@ -773,6 +835,7 @@ var HEV=[
  {d:"2026-11-16",k:"decided",t:"1.0 schedule and scope",w:"Agentic Task Force",ul:["Review consolidated proposal first week of December; vote 14 Dec; publish target 16 Dec.","Core for 1.0: lifecycle and signing, parties, pricing and fees, settlement, Deals API handoff, schema fixes.","If possible: channel naming, video and audio, daypart and geo, DOOH, packaging. Likely 1.1: print, static OOH, linear TV."]},
  {d:"2026-11-18",k:"decided",t:"Out-of-home shape agreed",w:"OOH sub-group",ul:["One <code>ooh</code> channel with <code>medium: digital | static</code>, not two channels.","Venue type mandatory, from the AdCOM venue taxonomy; lat and long recommended, not required.","Loop fields from OpenDirect 2.1, all optional; say impressions, not impacts.","Print responsibility captured for static; briefs stay open format with published best practice."],f:["channel"],refs:[49,"PR 148"]},
  {d:"2026-11-30",k:"decided",t:"type removed; packaging moved to the proposal",w:"Agentic Task Force",ul:["Decided: remove <code>type</code> (standard | custom). <code>brief_ref</code> already says whether a proposal answers a brief.","Proposed: <code>sold_as</code>, <code>min_commitment</code> and line-item <code>role</code> in place of packages[] and requires.","Proposed: a readiness flag per line item, now <code>review</code>.","Publish this explorer for community feedback."],f:["issued_to","brief_ref","sold_as","min_commitment","role","review"],refs:["AI-72","AI-73","PR 154"]},
+ {d:"2026-12-02",k:"info",t:"Amazon Ads asks",w:"Amazon Ads working session",ul:["Include and exclude on audiences and every targeting dimension; exclude wins; limits per product.","AND / OR groups with a min and max per group; audiences as an array of dimensions; contextual targeting.","Product categories in <code>creative_policy</code>, on the IAB Ad Product Taxonomy.","Fixed targeting a template always carries; the template schema itself.","Negotiation history that says why a submission failed and offers fixes.","One proposal per market; a proposal_id per buyer; rates by seat; a per-deal frequency cap."],f:["audiences: include / exclude","audiences: groups (AND / OR)","creative_policy.product_categories","required[] (fixed targeting)","negotiation_history[].options","rates by seat"]},
  {d:"2026-12-02",k:"info",t:"Explorer published, with this history",w:"openproposal-explorer"},
  {d:"2026-12-14",k:"info",t:"Task force vote on the final text",w:"Planned",future:true},
  {d:"2026-12-16",k:"info",t:"OpenProposal 1.0 publish target",w:"Planned",future:true}
