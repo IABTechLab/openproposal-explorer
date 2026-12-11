@@ -428,8 +428,9 @@ var root=document.getElementById("oproot");
 var H=function(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;};
 var detail, pinned=null, cur="core";
 /* Line-item fields that are not core: shown only once a channel is chosen. */
-var NOT_CORE=["frequency_cap"];
-var liShown=function(f){return !(cur==="core"&&NOT_CORE.indexOf(f.n)>=0);};
+/* Not core: these live only in the channel profiles that use them. Hidden in the core view, and hidden (not struck through) on a channel that has no use for them. */
+var NOT_CORE=["frequency_cap","third_party_tags"];
+var liShown=function(f){if(NOT_CORE.indexOf(f.n)<0)return true;if(cur==="core")return false;var c=CH[cur];return !(c&&c.absent&&c.absent[f.n]);};
 function refLink(r){var s=String(r);var a=H("a",null,s.indexOf("PR")===0?s.replace(" "," #"):"#"+s);a.href=GH+(s.indexOf("PR")===0?"pull/"+s.replace(/\D/g,""):"issues/"+s);a.target="_blank";a.rel="noopener";return a;}
 
 var anchorEl=null,hideT=null;
