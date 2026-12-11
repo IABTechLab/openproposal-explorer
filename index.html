@@ -183,8 +183,11 @@
 #oproot .lcend{background:#1F3A5F;color:#fff;border-radius:10px;padding:10px 12px;margin-top:10px;font-size:12.5px}
 @media (max-width:860px){#oproot .wrap{flex-direction:column}#oproot .side{position:static;flex:1 1 auto;width:100%}#oproot .rowlab{flex-basis:90px}}
 /* IAB Tech Lab brand layer */
-#oproot{font-family:Roboto,Arial,Helvetica,sans-serif;color:#231F20;max-width:960px;position:relative;padding:0 max(16px,env(safe-area-inset-left,0px)) 40px max(16px,env(safe-area-inset-right,0px));box-sizing:border-box}
-#oproot .side{flex:0 0 320px}
+#oproot{font-family:Roboto,Arial,Helvetica,sans-serif;color:#231F20;max-width:1500px;position:relative;padding:0 max(16px,env(safe-area-inset-left,0px)) 40px max(16px,env(safe-area-inset-right,0px));box-sizing:border-box}
+#oproot .side{flex:0 0 560px;min-width:0}
+@media (max-width:1280px){#oproot .side{flex-basis:440px}}
+@media (max-width:1000px){#oproot .side{flex-basis:360px}}
+@media (max-width:860px){#oproot .side{flex:1 1 auto;width:100%}}
 #oproot pre,#oproot code,#oproot .oid,#oproot .fxn,#oproot .ocat,#oproot .lcact,#oproot .rp code{font-family:"Roboto Mono",SFMono-Regular,Menlo,Consolas,monospace}
 #oproot .brandbar{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:22px 0 10px;border-bottom:1px solid #DAD8D7;margin-bottom:4px;position:relative}
 #oproot .brandbar .bars{position:absolute;top:0;right:0;width:220px;height:19px}
@@ -678,7 +681,7 @@ var keys=H("div","keys");
 });
 kb.appendChild(keys);
 var sk=H("div","keys");sk.style.marginTop="10px";
-[["decided","Decided by the OOH sub-group, 18 Nov or 9 Dec"],["pr","In open PR text"],["deck","Deck proposal or raised on a call; to decide"],["issue","Proposed in an issue or a comment"]].forEach(function(k){var r=H("div","k");var d=H("i","sd st-"+k[0]);d.style.boxShadow="0 0 0 1px rgba(0,0,0,.25)";r.appendChild(d);r.appendChild(H("span",null,k[1]));sk.appendChild(r);});
+[["v10","Decided for 1.0 on 10 Dec (spec PR #165)"],["decided","Decided by the OOH sub-group, 18 Nov or 9 Dec"],["pr","In open PR text"],["deck","Deck proposal or raised on a call; to decide"],["issue","Proposed in an issue or a comment"]].forEach(function(k){var r=H("div","k");var d=H("i","sd st-"+k[0]);d.style.boxShadow="0 0 0 1px rgba(0,0,0,.25)";r.appendChild(d);r.appendChild(H("span",null,k[1]));sk.appendChild(r);});
 kb.appendChild(sk);
 tabKey.appendChild(kb);
 
@@ -692,7 +695,7 @@ tabKey.appendChild(kb);
  strip.appendChild(g1);
  var g2=H("div","ks");
  [["prop","proposed"],["reads","reads differently"],["absent","absent"]].forEach(function(k){var c=H("span","chip kc "+k[0],"field");c.style.background="#1F3A5F";c.style.cursor="default";var w=H("span","ksk");w.appendChild(c);w.appendChild(document.createTextNode(k[1]));g2.appendChild(w);});
- [["decided","decided"],["pr","in a PR"],["deck","to decide"],["issue","in an issue"]].forEach(function(k){var w=H("span","ksk");var d=H("i","sd st-"+k[0]);d.style.boxShadow="0 0 0 1px rgba(0,0,0,.25)";w.appendChild(d);w.appendChild(document.createTextNode(k[1]));g2.appendChild(w);});
+ [["v10","decided for 1.0"],["decided","decided (OOH)"],["pr","in a PR"],["deck","to decide"],["issue","in an issue"]].forEach(function(k){var w=H("span","ksk");var d=H("i","sd st-"+k[0]);d.style.boxShadow="0 0 0 1px rgba(0,0,0,.25)";w.appendChild(d);w.appendChild(document.createTextNode(k[1]));g2.appendChild(w);});
  strip.appendChild(g2);
 })();
 var title=H("div","brandbar");var bars=H("div","bars");bars.appendChild(H("i","bi"));bars.appendChild(H("i","br"));title.appendChild(bars);
