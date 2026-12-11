@@ -459,9 +459,9 @@ function showDetail(f,isPinned){
  if(isPinned){var xb=H("button","dx","×");xb.type="button";xb.setAttribute("aria-label","Close");xb.addEventListener("click",function(e){e.stopPropagation();hideDetail(true);});dr.appendChild(xb);}
  detail.appendChild(dn);
  var dm=H("span","dm",f.m);dm.style.background=M[f.m];dr.insertBefore(dm,dr.firstChild);
- if(f.prop){detail.appendChild(H("span","tag","proposed · not in draft 1"));if(f.layer){var ly=H("div","src","From: "+f.layer);ly.style.marginTop="0";detail.appendChild(ly);}}
+if(f.prop){if(f.layer){var ly=H("div","src","From: "+f.layer);ly.style.marginTop="0";detail.appendChild(ly);}}
 var fd=f.d,rqm=fd.match(/^(REQUIRED|OPTIONAL)([^.]*)\.\s*/);if(rqm){var rb=H("span",rqm[1]==="REQUIRED"?"rq":"op",(rqm[1]+rqm[2]).toLowerCase());dr.insertBefore(rb,dr.firstChild);fd=fd.slice(rqm[0].length);}
- if(f.st&&f.st!=="v10"&&ST[f.st]){var stt=H("div","stt");var sdd=H("i","sd st-"+f.st);stt.appendChild(sdd);stt.appendChild(document.createTextNode(ST[f.st].long));detail.appendChild(stt);}
+if(false){var stt=H("div","stt");var sdd=H("i","sd st-"+f.st);stt.appendChild(sdd);stt.appendChild(document.createTextNode(ST[f.st].long));detail.appendChild(stt);}
  var ddv=H("div","dd",fd);ddv.style.marginTop="6px";detail.appendChild(ddv);
  MK("keys");if(f.st==="v10"&&f.folds&&f.folds.length){renderKeys(f);}
  else if(f.folds&&f.folds.length){detail._kl=f.fh?f.fh.replace(/^ALL /,"").toLowerCase().replace(/^./,function(c){return c.toUpperCase();}):"Includes";detail.appendChild(H("div","exl",f.fh||(f.st==="v10"?"ALL KEYS AND OPTIONS":"INCLUDES")));f.folds.forEach(function(k){var r=H("div","dd");r.style.marginTop="4px";if(k.st&&ST[k.st]){var sd=H("i","sd st-"+k.st);sd.style.marginRight="6px";r.appendChild(sd);}var b=H("b",null,k.n);r.appendChild(b);r.appendChild(document.createTextNode(": "+k.d+(k.src?" ("+k.src+")":"")));detail.appendChild(r);});}
@@ -487,11 +487,8 @@ var fd=f.d,rqm=fd.match(/^(REQUIRED|OPTIONAL)([^.]*)\.\s*/);if(rqm){var rb=H("sp
 }
 function chip(f){
  var c=H("span","chip",f.n);c.style.background=M[f.m];c.dataset.m=f.m;c.title=f.m+": "+f.d+(f.folds&&f.folds.length?" Includes: "+f.folds.map(function(k){return k.n;}).join(", ")+".":"");
- if(f.prop)c.classList.add("prop");
- if(f.st){c.classList.add("hasst");var dd=H("i","sd st-"+f.st);c.insertBefore(dd,c.firstChild);}
  var ch=ctx(f);
- if(!f.prop && ch.absent[f.n]){c.classList.add("absent");c.title="Absent on this channel: "+ch.absent[f.n];}
- else if(!f.prop && ch.reads[f.n]){c.classList.add("reads");}
+ if(!f.prop && ch.absent[f.n]){c.style.display="none";}
  c.tabIndex=0;c.setAttribute("role","button");
  c.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();c.click();}});
  c.addEventListener("click",function(e){
@@ -566,7 +563,7 @@ function renderProfile(p){
  if(p.refs){var rr=H("span");p.refs.forEach(function(r,i){if(i)rr.appendChild(document.createTextNode(" · "));rr.appendChild(refLink(r));});n.appendChild(rr);}
  b.appendChild(n);
  var all=p.groups?[].concat.apply([],p.groups.map(function(g){return g.f;})):p.f;
- if(all.some(function(f){return f.st;})){
+ if(false&&all.some(function(f){return f.st;})){
   var cnt={};all.forEach(function(f){if(f.st)cnt[f.st]=(cnt[f.st]||0)+1;});
   var sl=H("div","stline");
   ["v10","decided","print9","pr","deck","call","issue","comment"].forEach(function(k){if(cnt[k]){var x=H("span","sk");var d=H("i","sd st-"+k);x.appendChild(d);x.appendChild(document.createTextNode(cnt[k]+" "+ST[k].short));sl.appendChild(x);}});
@@ -717,7 +714,6 @@ tabKey.appendChild(kb);
  var g2=H("div","ks");
  [["prop","proposed"],["reads","reads differently"],["absent","absent"]].forEach(function(k){var c=H("span","chip kc "+k[0],"field");c.style.background="#1F3A5F";c.style.cursor="default";var w=H("span","ksk");w.appendChild(c);w.appendChild(document.createTextNode(k[1]));g2.appendChild(w);});
  [["v10","decided for 1.0"],["decided","decided (OOH)"],["pr","in a PR"],["deck","to decide"],["issue","in an issue"]].forEach(function(k){var w=H("span","ksk");var d=H("i","sd st-"+k[0]);d.style.boxShadow="0 0 0 1px rgba(0,0,0,.25)";w.appendChild(d);w.appendChild(document.createTextNode(k[1]));g2.appendChild(w);});
- strip.appendChild(g2);
 })();
 var title=H("div","brandbar");var bars=H("div","bars");bars.appendChild(H("i","bi"));bars.appendChild(H("i","br"));title.appendChild(bars);
 var tl=H("div");tl.appendChild(H("p","eyebrow","AAMP 3.0 · OpenProposal"));var h1=H("h1",null,"OpenProposal ");h1.appendChild(H("span","acc","object model"));tl.appendChild(h1);title.appendChild(tl);
