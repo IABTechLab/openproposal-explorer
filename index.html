@@ -303,7 +303,7 @@ var li={title:"LINE ITEM",note:"",groups:[
   F("environments","selectable","available[] from web_desktop, web_mobile, app_mobile, ctv, dooh, audio_streaming."),
   F("availability","derived","{unit, basis, as_of, granularity, type: forecast/reservable, quantity}. Recomputed against the selection.")]},
  {g:"Audience",f:[
-  F("audiences","selectable","available[] of audiences ({id, name, taxonomy_ref, provenance, addressable_scale}), included[] (seller: in the base price), selected[] (buyer: what is in effect, starting from included[]; PR #141), pricing as delta_cpm per option, max_select."),
+  F("audiences","selectable","available[] of audiences ({id, name, taxonomy_ref, provenance}; addressable_scale per audience only in the digital and addressable profiles, 11 Dec), included[] (seller: in the base price), selected[] (buyer: what is in effect, starting from included[]; PR #141), pricing as delta_cpm per option, max_select."),
   F("addressable_scale","derived","Reachable units in the flight, recomputed against the buyer's selection. Not segment size."),
   F("activation_route","selectable","available[] from publisher_side, clean_room, id_partner, with pricing."),
   F("buyer_supplied","supplied","{segments_allowed, suppression_allowed, match_rate_expected, segments[], suppression_list}. Buyer populates segments and suppression.")]},
@@ -427,8 +427,10 @@ var H=function(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className
 var detail, pinned=null, cur="core";
 /* Line-item fields that are not core: shown only once a channel is chosen. */
 /* Not core: these live only in the channel profiles that use them. Hidden in the core view, and hidden (not struck through) on a channel that has no use for them. */
-var NOT_CORE=["frequency_cap","third_party_tags","environments","addressable_scale","activation_route","buyer_supplied","device"];
-var liShown=function(f){if(NOT_CORE.indexOf(f.n)<0)return true;if(cur==="core")return false;var c=CH[cur];return !(c&&c.absent&&c.absent[f.n]);};
+var NOT_CORE=["frequency_cap","third_party_tags","environments","addressable_scale","activation_route","buyer_supplied","device","deal_id_issuance","buyer_requirements"];
+/* 11 Dec: deal ids and DSP seats are programmatic; channels that execute as an order in a traffic or booking system have no use for them. */
+["linear-trad","ooh-static","print-news","print-mag","service"].forEach(function(k){var a=CH[k]&&CH[k].absent;if(!a)return;if(!a.deal_id_issuance)a.deal_id_issuance="No deal id: the buy runs as an order in the seller's traffic or booking system, carried in external_references[] (11 Dec).";if(!a.buyer_requirements)a.buyer_requirements="No DSP seat or allowed DSPs: no DSP is involved (11 Dec).";});
+var liShown=function(f){if(f.n==="service")return cur==="service";if(NOT_CORE.indexOf(f.n)<0)return true;if(cur==="core")return false;var c=CH[cur];return !(c&&c.absent&&c.absent[f.n]);};
 function refLink(r){var s=String(r);var a=H("a",null,s.indexOf("PR")===0?s.replace(" "," #"):"#"+s);a.href=GH+(s.indexOf("PR")===0?"pull/"+s.replace(/\D/g,""):"issues/"+s);a.target="_blank";a.rel="noopener";return a;}
 
 var anchorEl=null,hideT=null;
