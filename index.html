@@ -123,6 +123,8 @@
 #oproot .detail .dx{font:inherit;font-size:20px;line-height:1;color:#5A6B7B;background:none;border:none;border-radius:6px;padding:0 6px 2px;cursor:pointer;flex:0 0 auto}
 #oproot .detail .dx:hover{background:#EEF3F9;color:#1F3A5F}
 #oproot .detail .dx:focus-visible{outline:2px solid #0E7C86;outline-offset:1px}
+#oproot .detail .dr{display:flex;align-items:center;gap:8px;flex-shrink:0}
+#oproot .detail .dr .dm{margin:0}
 #oproot .detail .dm{display:inline-block;color:#fff;font-size:11px;font-weight:700;padding:2px 9px;border-radius:10px;margin:7px 6px 7px 0}
 #oproot .detail .tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:10px;margin:7px 0;border:1.5px dashed #1F3A5F;color:#1F3A5F}
 #oproot .detail .dd{font-size:13px;line-height:1.5;color:#1A2733}
@@ -157,6 +159,7 @@
 #oproot .chstat .pill.agreed{background:#1E7A46}
 #oproot .chstat .pill.disc{background:#B9770E}
 #oproot .chstat .pill.none{background:#7A8595}
+.pill.core{background:#1F3A5F}
 #oproot .chsum{font-size:12.5px;color:#5A6B7B;margin-top:6px;line-height:1.45}
 #oproot .layers{display:flex;align-items:stretch;gap:6px;margin:10px 0 2px;font-size:11.5px;font-weight:700}
 #oproot .layers div{flex:1 1 0;border-radius:8px;padding:6px 8px;text-align:center;border:1.4px solid #C9D2DE;color:#5A6B7B;background:#F7F9FC}
@@ -364,6 +367,9 @@ li.groups.forEach(function(g){g.f.forEach(function(f){f.e=EX.li[f.n];});});
 var P=function(n,m,d,e,src){return{n:n,m:m,d:d,e:e,src:src,prop:true};};
 var GH="https://github.com/IABTechLab/OpenProposal/";
 var CH={
+ core:{label:"core",status:"core",statusText:"Core only, no channel chosen",
+  sum:"Every line item carries these fields, whatever its channel. Pick a channel to see which core fields drop out, which read differently, and which profile fields it adds.",
+  absent:{},reads:{},profiles:[]},
  display:{label:"display",status:"disc",statusText:"One placement field under discussion",
   sum:"Display reads the core as written. The worked example on every field above is a display line item.",
   absent:{},
@@ -425,7 +431,10 @@ var LIN_PROFILE={"title": "linear TV profile · channel: linear_tv", "status": "
 var LIN_ADDR={"title": "addressable adds · linear_tv addressable", "status": "disc", "note": "Ampersand's proposed fields (CTO submitted a full spec; to be posted on GitHub). Addressable delivers impressions to matched households across linear, VOD and some streaming, so it reads more like CTV. Sources: task force and stand-up 19 Oct, Ampersand 2 Oct, use-case call 9 Nov.", "refs": [44, "PR 119"], "groups": [{"g": "x", "f": [{"n": "matched_households", "m": "derived", "st": "call", "row": "Audience", "d": "How many of the buyer's or seller's target households match addressable footprint.", "e": "matched_households: 4200000", "src": "Task force and stand-up, 19 Oct · Ampersand", "aka": "", "open": "", "prop": true}, {"n": "total_unique_reach", "m": "derived", "st": "call", "row": "Audience", "d": "Unique households the plan reaches.", "e": "total_unique_reach: 3100000", "src": "Task force and stand-up, 19 Oct · Ampersand", "aka": "", "open": "", "prop": true}, {"n": "match_rate", "m": "derived", "st": "call", "row": "Audience", "d": "Share of the supplied audience that matched.", "e": "match_rate: 0.62", "src": "Task force and stand-up, 19 Oct · Ampersand", "aka": "", "open": "", "prop": true}, {"n": "match_data_source", "m": "selectable", "st": "call", "row": "Audience", "d": "Whose identity graph or data the match runs on.", "e": "match_data_source: \"ampersand-graph\"", "src": "Task force and stand-up, 19 Oct · Ampersand", "aka": "", "open": "", "prop": true}, {"n": "test_holdouts", "m": "settable", "st": "call", "row": "Guarantees", "d": "Households held out as a control, for incrementality and attribution.", "e": "test_holdouts: { share: 0.1 }", "src": "Task force and stand-up, 19 Oct · Ampersand", "aka": "", "open": "", "prop": true}, {"n": "network include/exclude", "m": "settable", "st": "call", "row": "Targeting", "d": "Networks the addressable impressions may or may not run on.", "e": "networks:\n  include: [\"EXNET\", \"SPORTS1\"]\n  exclude: [\"KIDS2\"]", "src": "Task force and stand-up, 19 Oct · Ampersand", "aka": "", "open": "", "prop": true}]}]};
 var root=document.getElementById("oproot");
 var H=function(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;};
-var detail, pinned=null, cur="display";
+var detail, pinned=null, cur="core";
+/* Line-item fields that are not core: shown only once a channel is chosen. */
+var NOT_CORE=["frequency_cap"];
+var liShown=function(f){return !(cur==="core"&&NOT_CORE.indexOf(f.n)>=0);};
 function refLink(r){var s=String(r);var a=H("a",null,s.indexOf("PR")===0?s.replace(" "," #"):"#"+s);a.href=GH+(s.indexOf("PR")===0?"pull/"+s.replace(/\D/g,""):"issues/"+s);a.target="_blank";a.rel="noopener";return a;}
 
 var anchorEl=null,hideT=null;
@@ -443,23 +452,25 @@ function renderKeys(f){
    if(m){td2.appendChild(H("span",m[1]==="OPTIONAL"?"op":"rq",m[1].toLowerCase()));if(m[2].replace(/^,\s*/,""))td2.appendChild(H("div","rn",m[2].replace(/^,\s*/,"")));d=d.slice(m[0].length);}
    pillify(td3,d);tr.appendChild(td1);tr.appendChild(td2);tr.appendChild(td3);t.appendChild(tr);});
   detail.appendChild(t);}
- if(rules.length){detail.appendChild(H("div","exl","RULES"));var ul=H("ul","kru");
+ var kn=f.fh?f.fh.replace(/^ALL /,"").toLowerCase().replace(/^./,function(c){return c.toUpperCase();}):"Keys";
+ detail._kl=kn;
+ if(rules.length){detail._marks.rules=detail.childNodes.length;detail.appendChild(H("div","exl","RULES"));var ul=H("ul","kru");
   rules.forEach(function(k){var li=H("li");li.appendChild(H("b",null,k.n+": "));pillify(li,k.d);ul.appendChild(li);});detail.appendChild(ul);}
 }
 function showDetail(f,isPinned){
  clearTimeout(hideT);detail.hidden=false;side.hidden=false;
- detail.innerHTML="";detail._marks={};var MK=function(k){detail._marks[k]=detail.childNodes.length;};
+ detail.innerHTML="";detail._marks={};detail._kl=null;var MK=function(k){detail._marks[k]=detail.childNodes.length;};
  var c=CH[cur];
- var dn=H("div","dn",f.n);
- if(isPinned){var xb=H("button","dx","×");xb.type="button";xb.setAttribute("aria-label","Close");xb.addEventListener("click",function(e){e.stopPropagation();hideDetail(true);});dn.appendChild(xb);}
+ var dn=H("div","dn");dn.appendChild(H("span",null,f.n));var dr=H("span","dr");dn.appendChild(dr);
+ if(isPinned){var xb=H("button","dx","×");xb.type="button";xb.setAttribute("aria-label","Close");xb.addEventListener("click",function(e){e.stopPropagation();hideDetail(true);});dr.appendChild(xb);}
  detail.appendChild(dn);
- var dm=H("div","dm",f.m);dm.style.background=M[f.m];detail.appendChild(dm);
+ var dm=H("span","dm",f.m);dm.style.background=M[f.m];dr.insertBefore(dm,dr.firstChild);
  if(f.prop){detail.appendChild(H("span","tag","proposed · not in draft 1"));if(f.layer){var ly=H("div","src","From: "+f.layer);ly.style.marginTop="0";detail.appendChild(ly);}}
-var fd=f.d,rqm=fd.match(/^(REQUIRED|OPTIONAL)([^.]*)\.\s*/);if(rqm){var rb=H("span",rqm[1]==="REQUIRED"?"rq":"op",(rqm[1]+rqm[2]).toLowerCase());rb.style.marginLeft="2px";detail.appendChild(rb);fd=fd.slice(rqm[0].length);}
+var fd=f.d,rqm=fd.match(/^(REQUIRED|OPTIONAL)([^.]*)\.\s*/);if(rqm){var rb=H("span",rqm[1]==="REQUIRED"?"rq":"op",(rqm[1]+rqm[2]).toLowerCase());dr.insertBefore(rb,dr.firstChild);fd=fd.slice(rqm[0].length);}
  if(f.st&&f.st!=="v10"&&ST[f.st]){var stt=H("div","stt");var sdd=H("i","sd st-"+f.st);stt.appendChild(sdd);stt.appendChild(document.createTextNode(ST[f.st].long));detail.appendChild(stt);}
  var ddv=H("div","dd",fd);ddv.style.marginTop="6px";detail.appendChild(ddv);
  MK("keys");if(f.st==="v10"&&f.folds&&f.folds.length){renderKeys(f);}
- else if(f.folds&&f.folds.length){detail.appendChild(H("div","exl",f.fh||(f.st==="v10"?"ALL KEYS AND OPTIONS":"INCLUDES")));f.folds.forEach(function(k){var r=H("div","dd");r.style.marginTop="4px";if(k.st&&ST[k.st]){var sd=H("i","sd st-"+k.st);sd.style.marginRight="6px";r.appendChild(sd);}var b=H("b",null,k.n);r.appendChild(b);r.appendChild(document.createTextNode(": "+k.d+(k.src?" ("+k.src+")":"")));detail.appendChild(r);});}
+ else if(f.folds&&f.folds.length){detail._kl=f.fh?f.fh.replace(/^ALL /,"").toLowerCase().replace(/^./,function(c){return c.toUpperCase();}):"Includes";detail.appendChild(H("div","exl",f.fh||(f.st==="v10"?"ALL KEYS AND OPTIONS":"INCLUDES")));f.folds.forEach(function(k){var r=H("div","dd");r.style.marginTop="4px";if(k.st&&ST[k.st]){var sd=H("i","sd st-"+k.st);sd.style.marginRight="6px";r.appendChild(sd);}var b=H("b",null,k.n);r.appendChild(b);r.appendChild(document.createTextNode(": "+k.d+(k.src?" ("+k.src+")":"")));detail.appendChild(r);});}
  MK("try");if(!f.prop&&isPinned&&DEMO[f.n])renderDemo(f);
  if(!f.prop&&isPinned&&SETD[f.n])renderSettable(f);
  if(!f.prop&&isPinned&&SELLER[f.n])renderSellerSet(f);
@@ -524,7 +535,7 @@ function renderBox(data,extraCls){
  data.groups.forEach(function(gr){
   if(data.title==="LINE ITEM"){
    var row=H("div","row");row.appendChild(H("div","rowlab",gr.g));
-   var ch=H("div","chips");gr.f.forEach(function(f){ch.appendChild(chip(f));});
+   var ch=H("div","chips");gr.f.filter(liShown).forEach(function(f){ch.appendChild(chip(f));});
    (EXTRA[gr.g]||[]).forEach(function(f){ch.appendChild(chip(f));});
    row.appendChild(ch);b.appendChild(row);
   }else{
@@ -587,7 +598,7 @@ var propHolder=H("div");tabModel.appendChild(propHolder);
 var chbox=H("div","chbox");
 var chh=H("div","boxhdr","channel is the switch");chh.appendChild(H("span",null,"Click the channel field to change it. The line item keeps the core, drops what cannot apply, and switches on that channel's profile."));chbox.appendChild(chh);
 var pick=H("div","chpick pop");pick.hidden=true;pick.id="chmenu";pick.setAttribute("role","group");pick.setAttribute("aria-label","Channel");
-["display","video","ctv","audio","native","mobile","ooh-digital","ooh-static","service","linear-trad","linear-addr","print-news","print-mag"].forEach(function(k){
+["core","display","video","ctv","audio","native","mobile","ooh-digital","ooh-static","service","linear-trad","linear-addr","print-news","print-mag"].forEach(function(k){
  var c=CH[k];var b=H("button","cbtn");b.type="button";b.id="ch-"+k;b.dataset.k=k;
  b.appendChild(document.createTextNode(c.label));
  if(c.medium){b.appendChild(H("span","md"," · "+c.medium));}
@@ -616,16 +627,16 @@ function setChannel(k){
  var L=[["Core · every channel",true],["channel profile",profs.length>0],["medium adds",ooh||c.medium==="addressable"||c.label==="print"]];
  L.forEach(function(l,i){if(i){layers.appendChild(H("div","ar","→"));}var d=H("div",l[1]?"on":"",l[0]);layers.appendChild(d);});
  chstat.innerHTML="";
- var s1=H("span");var pl=H("span","pill "+c.status,c.status==="agreed"?"AGREED DIRECTION":c.status==="disc"?"UNDER DISCUSSION":"NOTHING PROPOSED");s1.appendChild(pl);s1.appendChild(document.createTextNode(c.statusText));chstat.appendChild(s1);
+ var s1=H("span");var pl=H("span","pill "+c.status,c.status==="core"?"CORE":c.status==="agreed"?"AGREED DIRECTION":c.status==="disc"?"UNDER DISCUSSION":"NOTHING PROPOSED");s1.appendChild(pl);s1.appendChild(document.createTextNode(c.statusText));chstat.appendChild(s1);
  var na=Object.keys(c.absent).length,nr=Object.keys(c.reads).length,np=profs.reduce(function(a,p){return a+(p.groups?p.groups.reduce(function(x,g){return x+g.f.length;},0):p.f.length);},0);
- chstat.appendChild(H("span",null,na+" core fields absent · "+nr+" read differently · "+np+" profile fields"));
+ chstat.appendChild(H("span",null,k==="core"?li.groups.reduce(function(x,g){return x+g.f.filter(liShown).length;},0)+" core fields · choose a channel for the rest":na+" core fields absent · "+nr+" read differently · "+np+" profile fields"));
  chsum.textContent=c.sum;
  EXTRA={};var stc={};
  profs.forEach(function(p){var fs=p.groups?[].concat.apply([],p.groups.map(function(g){return g.f;})):p.f;
   fs.forEach(function(f){f.layer=p.title;var r=f.row||ROWMAP[f.n]||"Inventory";(EXTRA[r]=EXTRA[r]||[]).push(f);if(f.st)stc[f.st]=(stc[f.st]||0)+1;});});
  renderProposal();
  liHolder.innerHTML="";
- var exCh=EX.li.channel;EX.li.channel="channel: "+c.label+(c.medium?"\nmedium:  "+c.medium:"");
+ var exCh=EX.li.channel;EX.li.channel=k==="core"?"# core is not a channel value: every line item\n# names one, e.g. channel: display":"channel: "+c.label+(c.medium?"\nmedium:  "+c.medium:"");
  li.groups[0].f[3].e=EX.li.channel;
  var libox=renderBox(li,"li");liHolder.appendChild(libox);
  var idRow=libox.querySelector(".row");
@@ -894,14 +905,14 @@ var _sdH=showDetail;showDetail=function(f,isPinned){_sdH(f,isPinned);if(!isPinne
 
 var DTAB="keys";
 var _sdT=showDetail;showDetail=function(f,isPinned){_sdT(f,isPinned);var mk=detail._marks||{};if(mk.keys==null)return;
- var kids=[].slice.call(detail.childNodes),order=["keys","try","notes","ex","hist"],lab={keys:"Keys & options",try:"Try it",notes:"Notes",ex:"Example",hist:"History"};
+ var kids=[].slice.call(detail.childNodes),order=["keys","rules","try","notes","ex","hist"],lab={keys:detail._kl||"Keys & options",rules:"Rules",try:"Try it",notes:"Notes",ex:"Example",hist:"History"};
  var bounds=order.map(function(k){return mk[k];}).concat([kids.length]),secs={},avail=[];
  order.forEach(function(k,i){var a=mk[k];if(a==null)return;var b=kids.length;for(var j=i+1;j<bounds.length;j++){if(bounds[j]!=null){b=bounds[j];break;}}
   var part=kids.slice(a,b);if(!part.length)return;var d=H("div","dsec");part.forEach(function(n){d.appendChild(n);});
   var first=d.firstChild;if(first&&first.classList&&first.classList.contains("exl")&&k!=="keys"&&!(k==="ex"&&first.textContent!=="EXAMPLE"&&first.textContent!=="FULL EXAMPLE"))d.removeChild(first);
   if(k==="ex"&&d.firstChild&&d.firstChild.classList&&d.firstChild.classList.contains("exl"))d.removeChild(d.firstChild);
   if(k==="keys"&&d.firstChild&&d.firstChild.classList&&d.firstChild.classList.contains("exl")&&d.firstChild.textContent!=="RULES")d.removeChild(d.firstChild);
-  secs[k]=d;avail.push(k);});
+  if(k==="notes")return;secs[k]=d;avail.push(k);});
  if(!avail.length)return;
  var cur0=avail.indexOf(DTAB)>=0?DTAB:avail[0];
  var bar=H("div","dtabs");bar.setAttribute("role","tablist");
