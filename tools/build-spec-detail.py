@@ -1,0 +1,127 @@
+#!/usr/bin/env python3
+"""Build spec-detail.js, the text behind the Object model page's detail drawer.
+
+Usage: python3 tools/build-spec-detail.py path/to/openproposal-3.0.md > spec-detail.js
+
+Run it again when the specification changes. The text is copied, not edited.
+"""
+import html
+import json
+import re
+import sys
+
+REPO = "https://github.com/IABTechLab/openproposal/blob/main/"
+MARKERS = ["immutable", "seller-set", "selectable", "settable", "supplied", "requestable", "derived", "mixed"]
+
+
+def inline(t):
+    out = []
+    for part in re.split(r"(`[^`]*`)", t.strip()):
+        if len(part) > 1 and part[0] == part[-1] == "`":
+            out.append("<code>" + html.escape(part[1:-1].replace("\\|", "|")) + "</code>")
+            continue
+        p = html.escape(part.replace("\\|", "|"), quote=False)
+        p = re.sub(r"\[([^\]]+)\]\(\.\./([^)]*)\)", rf'<a href="{REPO}\2" target="_blank" rel="noopener">\1</a>', p)
+        p = re.sub(r"\[([^\]]+)\]\((https?:[^)]*)\)", r'<a href="\2" target="_blank" rel="noopener">\1</a>', p)
+        out.append(p)
+    return re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", "".join(out))
+
+
+def cells(line):
+    return [c.strip() for c in re.split(r"(?<!\\)\|", line.strip())[1:-1]]
+
+
+def table(rows):
+    """Tables become stacked entries, which read better in a narrow drawer."""
+    out = ['<div class="kvs">']
+    for r in rows[2:]:
+        c = cells(r)
+        meta = "".join("<span>" + inline(x) + "</span>" for x in c[1:-1])
+        out.append('<div class="kv"><p class="k">' + inline(c[0]) + meta + "</p><p>" + inline(c[-1]) + "</p></div>")
+    return "".join(out) + "</div>"
+
+
+def block(lines):
+    out, i = [], 0
+    while i < len(lines):
+        l = lines[i]
+        if not l.strip() or re.match(r"^---+$", l):
+            i += 1
+        elif l.startswith("```"):
+            j = i + 1
+            while not lines[j].startswith("```"):
+                j += 1
+            out.append("<pre><code>" + html.escape("\n".join(lines[i + 1:j])) + "</code></pre>")
+            i = j + 1
+        elif l.startswith("|"):
+            j = i
+            while j < len(lines) and lines[j].startswith("|"):
+                j += 1
+            out.append(table(lines[i:j]))
+            i = j
+        elif re.match(r"^(-|\d+\.) ", l):
+            tag = "ul" if l[0] == "-" else "ol"
+            items = []
+            while i < len(lines) and lines[i].strip():
+                m = re.match(r"^(?:-|\d+\.) (.*)", lines[i])
+                if m:
+                    items.append(m[1])
+                else:
+                    items[-1] += " " + lines[i].strip()
+                i += 1
+            out.append(f"<{tag}>" + "".join("<li>" + inline(x) + "</li>" for x in items) + f"</{tag}>")
+        else:
+            j = i
+            while j < len(lines) and lines[j].strip() and not re.match(r"^(\||```|- )", lines[j]):
+                j += 1
+            out.append("<p>" + inline(" ".join(x.lstrip("> ").strip() for x in lines[i:j])) + "</p>")
+            i = j
+    return "".join(out)
+
+
+def main():
+    text = open(sys.argv[1], encoding="utf-8").read().split("\n")
+    heads = [(i, m[1], m[2]) for i, l in enumerate(text) if (m := re.match(r"^#{2,4} (\d+(?:\.\d+)*)\.? (.*)", l))]
+    ends = [i for i, l in enumerate(text) if re.match(r"^#{2,4} ", l)] + [len(text)]
+    secs, raw = {}, {}
+    for i, num, title in heads:
+        end = next(e for e in ends if e > i)
+        raw[num] = text[i + 1:end]
+        if num == "4.3" or re.match(r"^(3\.\d|4\.[12]\.\d|5\.[1-7]\.\d)$", num):
+            secs[num] = {"t": title.strip("`"), "h": block(raw[num])}
+
+    markers = {}
+    for l in raw["3"]:
+        if l.startswith("| `"):
+            c = cells(l)
+            markers[c[0].strip("`")] = inline(c[1])
+    assert list(markers) == MARKERS, markers.keys()
+
+    # Profile keys: four-column tables give type and required, three-column tables give the marker.
+    keys = {}
+    for n in range(2, 10):
+        for l in raw[f"5.7.{n}"]:
+            c = cells(l) if l.startswith("| `") else []
+            if len(c) not in (3, 4):
+                continue
+            k, d = c[0].strip("`"), c[-1]
+            e = {"s": f"5.7.{n}", "d": inline(d)}
+            if len(c) == 4:
+                e["t"], e["r"] = inline(c[1]), inline(c[2])
+                m = re.search(r"\b(Seller-set|Selectable|Settable|Supplied|Derived)\b", d)
+                ref = re.match(r"As `([\w.]+)`", d)
+                # None where the specification gives the key no marker (ooh.serving_mode in 1.0).
+                e["m"] = m[1].lower() if m else keys[ref[1]]["m"] if ref else None
+            else:
+                e["m"] = c[1]
+            if d.startswith("Digital."):
+                e["only"] = "digital"
+            assert e["m"] is None or e["m"] in MARKERS, (k, e)
+            keys[k] = e
+
+    data = json.dumps({"markers": markers, "sections": secs, "keys": keys}, ensure_ascii=False, separators=(",", ":"))
+    print("/* Generated by tools/build-spec-detail.py from the OpenProposal 1.0 specification. Do not edit. */")
+    print("window.OM_SPEC=" + data.replace("</", "<\\/") + ";")
+
+
+main()
