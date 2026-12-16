@@ -1,8 +1,8 @@
-# OpenProposal Object Model Explorer
+# OpenProposal documentation site
 
-An interactive explainer for the [OpenProposal](https://github.com/IABTechLab/OpenProposal) specification. Click any field on a proposal or line item to see what it means, who sets it, and a worked example. Switch the channel to see which fields drop out and which channel profiles apply.
+The documentation site for the [OpenProposal](https://github.com/IABTechLab/OpenProposal) specification, version 1.0. It covers the object model, every field and who can change it, the channel profiles, the lifecycle of a deal, examples for each channel and what changed in 1.0.
 
-This is an explainer, not the spec. Where it differs from the spec repo, the spec wins. Fields marked as proposed are still being discussed by the task force.
+The site is built from the specification. Where the two differ, the specification wins.
 
 ## Viewing
 
@@ -10,4 +10,4 @@ Served with GitHub Pages from the root of `main`. To view locally, open `index.h
 
 ## Contributing
 
-Edit `index.html` and open a pull request here. Changes to the specification itself go to [IABTechLab/OpenProposal](https://github.com/IABTechLab/OpenProposal).
+Comments and changes to the specification go to [IABTechLab/OpenProposal](https://github.com/IABTechLab/OpenProposal). Fixes to the site itself can come here as a pull request.
