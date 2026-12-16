@@ -1,5 +1,4 @@
-<!doctype html><html><head><meta charset=utf-8><title>OpenProposal Object Model</title><meta name=description content="Interactive explainer of the OpenProposal object model: every proposal and line item field, its marker, and channel profiles."><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}html.embed #oproot{padding:12px 0 40px;max-width:none}
-</style></head><body>
+<!doctype html><html><head><meta charset=utf-8><title>OpenProposal Object Model</title><meta name=description content="Interactive explainer of the OpenProposal object model: every proposal and line item field, its marker, and channel profiles."><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;700&display=swap">
 <style>:root{color-scheme:light}body{background:#ffffff;color:#231F20}</style>
 <div id="oproot"></div>
@@ -278,6 +277,8 @@
 #oproot details.msg summary{font-size:12px;font-weight:700;color:#B2241A;cursor:pointer;letter-spacing:.3px}
 #oproot details.msg pre{margin-top:6px;white-space:pre-wrap;word-break:break-word;background:#fff;border:1px solid #DAD8D7}
 #oproot .stp.cur details.msg pre{background:#fff}
+html.embed #oproot{padding:12px 0 40px;max-width:none}
+#oproot .main,#oproot .tabpanel{min-width:0;max-width:100%}#oproot pre{max-width:100%;overflow-x:auto}
 </style>
 <script>
 (function(){
@@ -847,7 +848,7 @@ function hrefs(rs){var w=H("span","hrefs");(rs||[]).forEach(function(r){w.append
 function chipIs(x,n){var t=x.textContent;return t===n||t.indexOf(n+": ")===0;}
 function hasChip(n){return [].some.call(tabModel.querySelectorAll(".chip"),function(x){return chipIs(x,n);});}
 function jumpTo(n,e){if(e){e.stopPropagation();}
- var tb=document.getElementById("tb-model");if(tb)tb.click();if(EMBED&&window.parent!==window)parent.postMessage({opNav:"model"},"*");
+ var tb=document.getElementById("tb-model");if(tb)tb.click();if(EMBED==="inline"){if(location.hash!=="#x-model")history.replaceState(null,"","#x-model");if(window.opSyncNav)window.opSyncNav();}else if(EMBED&&window.parent!==window)parent.postMessage({opNav:"model"},"*");
  var c=[].filter.call(tabModel.querySelectorAll(".chip"),function(x){return chipIs(x,n);})[0];
  if(c){c.scrollIntoView({block:"center",behavior:"smooth"});c.click();c.focus({preventScroll:true});}}
 function fbtn(n,gone){var b=H("button","fj"+(gone?" gone":""),n);b.type="button";
@@ -979,10 +980,11 @@ var sub=H("div","sub","AAMP 3.0, OpenProposal 1.0, with its channel profiles. Ho
 var stat=H("div","stat");stat.innerHTML="<b>71 fields; the buyer can act on 23</b> · 20 resolve against the seller's published limits · Only 3 require asking the seller (a round trip) · <b>channel</b> picks which profile applies";
 root.appendChild(title);root.appendChild(tabs);root.appendChild(wrap);root.appendChild(footer);
 /* Inside the OpenProposal site: ?view=model|examples|lifecycle|catalog|history shows one tab, without the header, tab bar or footer. The site switches tabs with postMessage({opView}). */
-var EMBED=new URLSearchParams(location.search).get("view");
+var EMBED=window.OP_EMBED?"inline":new URLSearchParams(location.search).get("view");
 if(EMBED){document.documentElement.classList.add("embed");title.hidden=true;tabs.hidden=true;footer.hidden=true;
- var showView=function(v){var b=document.getElementById("tb-"+v);if(b){b.click();window.scrollTo(0,0);}};
- showView(EMBED);
+ var showView=function(v){var b=document.getElementById("tb-"+v);if(b&&b.getAttribute("aria-selected")!=="true"){b.click();window.scrollTo(0,0);}};
+ window.opShowView=showView;
+ if(EMBED!=="inline")showView(EMBED);
  window.addEventListener("message",function(e){if(e.data&&e.data.opView)showView(e.data.opView);});}
 /* ---------- Selectable demo (v1.5) ---------- */
 var BASE={rate:24.00,currency:"USD",amount:80000};
